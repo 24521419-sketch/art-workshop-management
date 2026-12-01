@@ -14,7 +14,7 @@ $esc = static fn($x) => htmlspecialchars((string)($x ?? ''), ENT_QUOTES, 'UTF-8'
 <section class="panel"><h2>100 lượt đặt mới nhất</h2><div class="scroll"><table>
 <thead><tr><th>MaDatLich</th><th>Khách</th><th>Workshop / Ngày</th><th>Số người</th><th>Trạng thái đặt</th><th>Hạn giữ chỗ</th><th>MaHD</th><th>Cần trả</th><th>Thanh toán</th></tr></thead><tbody>
 <?php foreach ($bookings as $b): ?><tr>
-<td><strong><?= $esc($b['MaDatLich']) ?></strong></td><td><?= $esc($b['MaKH']) ?></td><td><?= $esc($b['TenWS']) ?><div class="muted"><?= $esc($b['NgayToChuc']) ?> <?= $esc($b['GioBatDau']) ?></div></td><td><?= $esc($b['SoNguoi']) ?></td><td><?= $esc($b['TrangThaiDatLich']) ?></td><td><?= $esc($b['HanDatLich']) ?></td><td><strong><?= $esc($b['MaHD'] ?? 'Chưa có') ?></strong></td><td><?= $b['SoTienPhaiTra'] !== null ? number_format((float)$b['SoTienPhaiTra'], 0, ',', '.') . 'đ' : '-' ?></td><td><?= $esc($b['TrangThaiThanhToan'] ?? '-') ?></td></tr>
+<td><strong><?= $esc($b['MaDatLich']) ?></strong></td><td><?= $esc($b['MaKH']) ?></td><td><?= $esc($b['TenWS']) ?><div class="muted"><?= $esc($b['NgayToChuc']) ?> <?= $esc($b['GioBatDau']) ?></div></td><td><?= $esc($b['SoNguoi']) ?></td><td><?= $esc($b['TrangThaiDatLich']) ?></td><td><?= $esc($b['HanDatLich']) ?></td><td><strong><?php if ($b['MaHD']): ?><a href="hoadon_in.php?mahd=<?= (int)$b['MaHD'] ?>"><?= $esc($b['MaHD']) ?></a><?php else: ?>Chưa có<?php endif; ?></strong></td><td><?= $b['SoTienPhaiTra'] !== null ? number_format((float)$b['SoTienPhaiTra'], 0, ',', '.') . 'đ' : '-' ?></td><td><?= $esc($b['TrangThaiThanhToan'] ?? '-') ?></td></tr>
 <?php endforeach; ?>
 <?php if (!$bookings): ?><tr><td colspan="9">Chưa có lượt đặt.</td></tr><?php endif; ?>
 </tbody></table></div></section>
