@@ -173,34 +173,7 @@ Nếu Apache sử dụng cổng mặc định 80, bỏ `:8080` khỏi đường 
 
 Ngoài ra, dự án còn có các thủ tục phục vụ cập nhật thông tin khách hàng và nghiệp vụ ký gửi sản phẩm.
 
-## 7. Phân chia công việc
-
-| Thành viên | Trách nhiệm |
-|---|---|
-| TV1 | Ràng buộc toàn vẹn dữ liệu và Trigger |
-| TV2 | Stored Procedure và PHP Backend |
-| TV3 | Stored Function và giao diện trang chủ |
-| TV4 | Kết nối, tích hợp hệ thống, transaction và kiểm thử đồng thời |
-
-## 8. Tình trạng dự án
-
-Dự án đang trong quá trình tích hợp các thành phần Frontend, Backend và Database thành một hệ thống thống nhất.
-
-Các nghiệp vụ đăng ký, đặt lịch, lập hóa đơn và ghi nhận thanh toán đã được kiểm thử cơ bản trên PHP Backend. Các chức năng bổ sung như báo cáo, đánh giá, chatbox và hóa đơn in được đã có source code và cần tiếp tục kiểm tra trên môi trường tích hợp chung.
-
-**Mốc phát triển:**
-- 06/12/2026: Hoàn thành bản tích hợp chức năng chính.
-- 20/12/2026: Hoàn thiện đồ án.
-
-## 9. Quy định làm việc với GitHub
-
-- `main`: Nhánh chính, lưu phiên bản đã được nhóm kiểm tra và thống nhất.
-- Mỗi thành viên phát triển chức năng trên nhánh riêng.
-- Tạo Pull Request khi hoàn thành.
-- Kiểm tra và thống nhất trước khi merge vào `main`.
-- Không commit mật khẩu, thông tin bí mật hoặc file tạo tài khoản thử nghiệm có thể bị lạm dụng.
-
-## 10. Ghi chú
+## 7. Ghi chú
 
 Dự án phục vụ mục đích học tập và thực hành quản lý cơ sở dữ liệu, phát triển website và tích hợp hệ thống.
 
