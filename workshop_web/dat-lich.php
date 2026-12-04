@@ -2,6 +2,7 @@
 date_default_timezone_set('Asia/Ho_Chi_Minh');
 session_start();
 require __DIR__ . '/config.php';
+require __DIR__ . '/db_error.php';
 
 function e($s) {
     return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
@@ -201,27 +202,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $pdo) {
         $currentCustomer = null;
         $cartMsg = 'Đã xóa phiên khách tạm. Bạn có thể nhập thông tin khách mới.';
     } elseif ($action === 'cancel_booking' && $currentCustomer) {
-        $maDatLich = (int)($_POST['ma_dat_lich'] ?? 0);
-        $stmtCancel = $pdo->prepare("
-            UPDATE dat_lich
-            SET TrangThai = 'DA_HUY'
-            WHERE MaDatLich = ? AND MaKH = ? AND TrangThai = 'CHO_THANH_TOAN'
-        ");
-        $stmtCancel->execute([$maDatLich, (int)$currentCustomer['MaKH']]);
-        if ($stmtCancel->rowCount() > 0) {
-            $cartMsg = 'Đã hủy đơn giữ chỗ và hoàn trả lại số chỗ trống.';
+        try {
+            $maDatLich = (int)($_POST['ma_dat_lich'] ?? 0);
+            $stmtCancel = $pdo->prepare("
+                UPDATE dat_lich
+                SET TrangThai = 'DA_HUY'
+                WHERE MaDatLich = ? AND MaKH = ? AND TrangThai = 'CHO_THANH_TOAN'
+            ");
+            $stmtCancel->execute([$maDatLich, (int)$currentCustomer['MaKH']]);
+            if ($stmtCancel->rowCount() > 0) {
+                $cartMsg = 'Đã hủy đơn giữ chỗ và hoàn trả lại số chỗ trống.';
+            }
+        } catch (Throwable $ex) {
+            $err = friendly_sql_error($ex);
         }
     } elseif ($action === 'remove_cart' && $currentCustomer) {
-        $maLichXoa = (int)($_POST['ma_lich'] ?? 0);
-        $stmtDel = $pdo->prepare("
-            DELETE ct FROM ct_giohang_workshop ct
-            JOIN giohang gh ON gh.MaGioHang = ct.MaGioHang
-            WHERE gh.MaKH = ? AND ct.MaLich = ?
-        ");
-        $stmtDel->execute([(int)$currentCustomer['MaKH'], $maLichXoa]);
-        $cartMsg = 'Đã xóa lịch khỏi giỏ hàng workshop.';
+        try {
+            $maLichXoa = (int)($_POST['ma_lich'] ?? 0);
+            $stmtDel = $pdo->prepare("
+                DELETE ct FROM ct_giohang_workshop ct
+                JOIN giohang gh ON gh.MaGioHang = ct.MaGioHang
+                WHERE gh.MaKH = ? AND ct.MaLich = ?
+            ");
+            $stmtDel->execute([(int)$currentCustomer['MaKH'], $maLichXoa]);
+            $cartMsg = 'Đã xóa lịch khỏi giỏ hàng workshop.';
+        } catch (Throwable $ex) {
+            $err = friendly_sql_error($ex);
+        }
     } elseif ($action === 'checkout_cart' && $currentCustomer) {
-        // Quy trình 2.1.1: Xác nhận đặt tất cả lịch workshop đang có trong giỏ hàng
+        // Quy trình 2.1.1: Xác nhận đặt tất cả lịch workshop đang có trong giỏ hàng (kích hoạt Trigger trg_dat_lich_bi)
         try {
             $pdo->beginTransaction();
 
@@ -285,9 +294,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $pdo) {
             $pdo->prepare("DELETE FROM ct_giohang_workshop WHERE MaGioHang = ?")->execute([$maGioHang]);
             $pdo->commit();
             $bookingSuccessList = $created;
-        } catch (Exception $ex) {
+        } catch (Throwable $ex) {
             if ($pdo->inTransaction()) $pdo->rollBack();
-            $err = $ex->getMessage();
+            $err = friendly_sql_error($ex);
         }
     } elseif (($action === 'book_now' || $action === 'add_cart') && $selectedWs) {
         $maLich = (int)($_POST['ma_lich'] ?? 0);
@@ -303,11 +312,61 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $pdo) {
             $err = 'Số người tham gia phải từ 1 đến 20.';
         } elseif (!$currentCustomer && ($hoTen === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || $sdt === '')) {
             $err = 'Vui lòng nhập đầy đủ Họ tên, Email hợp lệ và Số điện thoại.';
+        } elseif ($action === 'book_now') {
+            // Đặt lịch ngay -> gọi trực tiếp Stored Procedure sp_dat_lich_workshop (kèm Trigger & bắt lỗi SQL)
+            try {
+                $stmtInfo = $pdo->prepare("
+                    SELECT l.MaLich, l.NgayToChuc, l.GioBatDau, l.GioKetThuc, l.GiaThamGia, w.TenWS
+                    FROM lich_workshop l
+                    JOIN workshop w ON w.MaWS = l.MaWS
+                    WHERE l.MaLich = ? AND l.MaWS = ?
+                    LIMIT 1
+                ");
+                $stmtInfo->execute([$maLich, $wsId]);
+                $lich = $stmtInfo->fetch();
+
+                if (!$lich) {
+                    throw new Exception('Lịch workshop không thuộc workshop bạn đang chọn.');
+                }
+
+                // Tìm hoặc tạo khách hàng (commit riêng trước khi gọi SP vì SP tự quản lý transaction)
+                $pdo->beginTransaction();
+                $cust = resolve_customer_in_tx($pdo, $currentCustomer, $hoTen, $email, $sdt);
+                $pdo->commit();
+                save_customer_session($cust);
+                $currentCustomer = $cust;
+
+                // Gọi Stored Procedure sp_dat_lich_workshop (tự khóa dòng FOR UPDATE + kiểm tra chỗ + kích hoạt Trigger)
+                $spRes = call_sp_dat_lich(
+                    $pdo,
+                    (int)$cust['MaKH'],
+                    $maLich,
+                    $soNguoi,
+                    'WEBSITE',
+                    null,
+                    $ghiChu !== '' ? $ghiChu : null
+                );
+
+                $bookingSuccessList[] = [
+                    'MaXacNhan'    => $spRes['MaXacNhan'],
+                    'TenWS'        => $lich['TenWS'],
+                    'NgayToChuc'   => $lich['NgayToChuc'],
+                    'GioBatDau'    => substr($lich['GioBatDau'], 0, 5),
+                    'GioKetThuc'   => substr($lich['GioKetThuc'], 0, 5),
+                    'SoNguoi'      => $soNguoi,
+                    'DonGia'       => (float)$lich['GiaThamGia'],
+                    'TongTien'     => (float)$spRes['TongTien'],
+                    'HanThanhToan' => $spRes['HanThanhToan'],
+                ];
+            } catch (Throwable $ex) {
+                if ($pdo->inTransaction()) $pdo->rollBack();
+                $err = friendly_sql_error($ex);
+            }
         } else {
+            // Quy trình 2.1.1: Thêm lịch workshop vào giỏ hàng
             try {
                 $pdo->beginTransaction();
 
-                // Khóa dòng lịch theo ràng buộc 2.2.4, 2.2.5, 2.2.6
                 $stmt = $pdo->prepare("
                     SELECT l.*, w.TenWS
                     FROM lich_workshop l
@@ -337,66 +396,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $pdo) {
                 $maKH = (int)$cust['MaKH'];
                 $donGia = (float)$lich['GiaThamGia'];
 
-                if ($action === 'add_cart') {
-                    // Quy trình 2.1.1: Thêm lịch workshop vào giỏ hàng
-                    $stmtGh = $pdo->prepare("SELECT MaGioHang FROM giohang WHERE MaKH = ? LIMIT 1");
-                    $stmtGh->execute([$maKH]);
-                    $maGioHang = (int)$stmtGh->fetchColumn();
-                    if ($maGioHang <= 0) {
-                        $pdo->prepare("INSERT INTO giohang (MaKH) VALUES (?)")->execute([$maKH]);
-                        $maGioHang = (int)$pdo->lastInsertId();
-                    }
-
-                    $stmtCur = $pdo->prepare("SELECT SoNguoi FROM ct_giohang_workshop WHERE MaGioHang = ? AND MaLich = ?");
-                    $stmtCur->execute([$maGioHang, $maLich]);
-                    $soTrongGio = (int)$stmtCur->fetchColumn();
-                    $tongMoi = $soTrongGio + $soNguoi;
-                    if ($tongMoi > $choConLai) {
-                        throw new Exception("Trong giỏ đã có {$soTrongGio} chỗ cho buổi này. Tổng cộng ({$tongMoi}) vượt quá {$choConLai} chỗ còn trống.");
-                    }
-
-                    $stmtCart = $pdo->prepare("
-                        INSERT INTO ct_giohang_workshop (MaGioHang, MaLich, SoNguoi, DonGia)
-                        VALUES (?, ?, ?, ?)
-                        ON DUPLICATE KEY UPDATE SoNguoi = VALUES(SoNguoi), DonGia = VALUES(DonGia)
-                    ");
-                    $stmtCart->execute([$maGioHang, $maLich, $tongMoi, $donGia]);
-
-                    $pdo->commit();
-                    save_customer_session($cust);
-                    $currentCustomer = $cust;
-                    $cartMsg = "Đã thêm lịch workshop \"{$lich['TenWS']}\" ({$tongMoi} người) vào giỏ hàng bên dưới!";
-                } else {
-                    // Đặt lịch ngay -> dùng DATE_ADD(NOW(), INTERVAL 15 MINUTE) đồng bộ tuyệt đối giờ MySQL
-                    $maXacNhan = 'WS-' . strtoupper(bin2hex(random_bytes(4)));
-
-                    $stmtInsDl = $pdo->prepare("
-                        INSERT INTO dat_lich (MaXacNhan, MaKH, MaLich, KenhDat, SoNguoi, DonGia, TrangThai, HanThanhToan, GhiChu)
-                        VALUES (?, ?, ?, 'WEBSITE', ?, ?, 'CHO_THANH_TOAN', DATE_ADD(NOW(), INTERVAL 15 MINUTE), ?)
-                    ");
-                    $stmtInsDl->execute([$maXacNhan, $maKH, $maLich, $soNguoi, $donGia, $ghiChu !== '' ? $ghiChu : null]);
-                    $newId = (int)$pdo->lastInsertId();
-                    $hanThanhToan = $pdo->query("SELECT HanThanhToan FROM dat_lich WHERE MaDatLich = {$newId}")->fetchColumn();
-
-                    $pdo->commit();
-                    save_customer_session($cust);
-                    $currentCustomer = $cust;
-
-                    $bookingSuccessList[] = [
-                        'MaXacNhan'    => $maXacNhan,
-                        'TenWS'        => $lich['TenWS'],
-                        'NgayToChuc'   => $lich['NgayToChuc'],
-                        'GioBatDau'    => substr($lich['GioBatDau'], 0, 5),
-                        'GioKetThuc'   => substr($lich['GioKetThuc'], 0, 5),
-                        'SoNguoi'      => $soNguoi,
-                        'DonGia'       => $donGia,
-                        'TongTien'     => $soNguoi * $donGia,
-                        'HanThanhToan' => $hanThanhToan,
-                    ];
+                $stmtGh = $pdo->prepare("SELECT MaGioHang FROM giohang WHERE MaKH = ? LIMIT 1");
+                $stmtGh->execute([$maKH]);
+                $maGioHang = (int)$stmtGh->fetchColumn();
+                if ($maGioHang <= 0) {
+                    $pdo->prepare("INSERT INTO giohang (MaKH) VALUES (?)")->execute([$maKH]);
+                    $maGioHang = (int)$pdo->lastInsertId();
                 }
-            } catch (Exception $ex) {
+
+                $stmtCur = $pdo->prepare("SELECT SoNguoi FROM ct_giohang_workshop WHERE MaGioHang = ? AND MaLich = ?");
+                $stmtCur->execute([$maGioHang, $maLich]);
+                $soTrongGio = (int)$stmtCur->fetchColumn();
+                $tongMoi = $soTrongGio + $soNguoi;
+                if ($tongMoi > $choConLai) {
+                    throw new Exception("Trong giỏ đã có {$soTrongGio} chỗ cho buổi này. Tổng cộng ({$tongMoi}) vượt quá {$choConLai} chỗ còn trống.");
+                }
+
+                $stmtCart = $pdo->prepare("
+                    INSERT INTO ct_giohang_workshop (MaGioHang, MaLich, SoNguoi, DonGia)
+                    VALUES (?, ?, ?, ?)
+                    ON DUPLICATE KEY UPDATE SoNguoi = VALUES(SoNguoi), DonGia = VALUES(DonGia)
+                ");
+                $stmtCart->execute([$maGioHang, $maLich, $tongMoi, $donGia]);
+
+                $pdo->commit();
+                save_customer_session($cust);
+                $currentCustomer = $cust;
+                $cartMsg = "Đã thêm lịch workshop \"{$lich['TenWS']}\" ({$tongMoi} người) vào giỏ hàng bên dưới!";
+            } catch (Throwable $ex) {
                 if ($pdo->inTransaction()) $pdo->rollBack();
-                $err = $ex->getMessage();
+                $err = friendly_sql_error($ex);
             }
         }
     }
