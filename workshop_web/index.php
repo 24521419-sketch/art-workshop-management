@@ -58,11 +58,14 @@ $v = @filemtime(__DIR__.'/assets/css/style.css');
   <li class="has-sub"><a href="#workshop">Dịch vụ workshop</a>
     <ul class="sub"><?php foreach ($ws as $w): ?><li><a href="#workshop"><?= icon($w['TenWS']) ?> <?= e($w['TenWS']) ?></a></li><?php endforeach; ?></ul></li>
   <li><a href="#khong-gian">Không gian</a></li>
-  <li><a href="dat-lich.php">Đặt lịch</a></li>
-  <li><a href="san-pham.php">Cửa hàng sản phẩm</a></li>
+  <li><a href="backend/lichcuatoi.php">Lịch của tôi</a></li>
+  <li><a href="backend/hoadoncuatoi.php">Hóa đơn</a></li>
+  <li><a href="backend/bangdieukhien.php">Quản lý</a></li>
+  <li><a href="backend/workshop.php">Đặt lịch</a></li>
+  <li><a href="#workshop" title="Cửa hàng sản phẩm đang được tích hợp">Cửa hàng sản phẩm</a></li>
   <li><a href="#lien-he">Hỗ trợ / Liên hệ</a></li>
   <li class="has-sub"><a href="#">Đăng nhập / Đăng ký</a>
-    <ul class="sub"><li><a href="dang-nhap.php">Đăng nhập</a></li><li><a href="dang-ky.php">Đăng ký</a></li></ul></li>
+    <ul class="sub"><li><a href="backend/login.php">Đăng nhập</a></li><li><a href="backend/dangky.php">Đăng ký</a></li></ul></li>
 </ul><button class="burger">☰</button></nav>
 
 <main class="wrap">
@@ -82,7 +85,7 @@ $v = @filemtime(__DIR__.'/assets/css/style.css');
   <h2 class="t">Dịch vụ workshop. <em>Chọn trải nghiệm phù hợp với bạn.</em></h2>
   <div class="rail">
   <?php foreach ($ws as $i => $w): ?>
-    <a class="c" href="dat-lich.php" style="--bg:<?= $col[$i % 6] ?>">
+    <a class="c" href="backend/workshop.php" style="--bg:<?= $col[$i % 6] ?>">
       <small>WORKSHOP</small><h3><?= e($w['TenWS']) ?></h3>
       <p>⏱ <?= (int)$w['ThoiLuong'] ?> phút · Từ <?= vnd($w['GiaThamKhao']) ?></p>
       <?php if (isset($w['ChoConLai']) && $w['ChoConLai'] !== null): ?><p class="seat"><?= (int)$w['ChoConLai']>0 ? 'Buổi gần nhất còn '.(int)$w['ChoConLai'].' chỗ' : 'Buổi gần nhất hết chỗ' ?></p><?php endif; ?>

@@ -15,7 +15,7 @@ $(function () {
   var faq = [
     [/gi[áa]|ti[eề]n|th[oờ]i l[uư][oợ]ng|ph[ií]/i, 'Giá và thời lượng từng workshop hiển thị trong mục "Dịch vụ workshop" trên trang chủ (thường 90–150 phút).'],
     [/l[iị]ch ho[aạ]t|gi[oờ]|m[oở] c[uử]a|[dđ][iị]a ch[iỉ]/i, 'Cửa hàng mở cửa ' + window.SHOP.gio + ' mỗi ngày. Hotline: ' + window.SHOP.sdt + '.'],
-    [/[dđ][aặ]t l[iị]ch|[dđ][aă]ng k[yý]|book/i, 'Vào "Đặt lịch", chọn workshop, ngày giờ, số người rồi thanh toán trực tuyến.'],
+    [/[dđ][aặ]t l[iị]ch|[dđ][aă]ng k[yý]|book/i, 'Vào "Đặt lịch", chọn workshop, ngày giờ, số người rồi nhân viên sẽ hướng dẫn xác nhận thanh toán.'],
     [/k[yý] g[uử]i|mua s[aả]n ph[aẩ]m|hoa h[oồ]ng/i, 'Bạn đề xuất giá bán, cửa hàng trưng bày và bán hộ, áp dụng hoa hồng theo tỷ lệ quy định để ra giá công khai. Sản phẩm gốm phải "Hoàn thành" mới ký gửi được.']
   ];
   function say(cls, t) { $('#chat-log').append($('<p>').addClass(cls).text(t)).scrollTop(1e6); }
