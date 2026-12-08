@@ -1,11 +1,19 @@
 <?php
-// Kết nối MySQL (XAMPP mặc định: user root, mật khẩu rỗng)
-// Dùng 127.0.0.1 và timeout 2 giây để trang không bị treo khi MySQL chưa bật
-$pdo = null;
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+$host = 'localhost';
+$dbname = 'workshop_db'; // Đổi lại nếu tên DB trên phpMyAdmin của bạn khác
+$username = 'root';
+$password = '';
+
 try {
-    $pdo = new PDO('mysql:host=127.0.0.1;port=3306;dbname=workshop_db;charset=utf8mb4', 'root', '', [
+    $pdo = new PDO("mysql:host=$host;dbname=$dbname;charset=utf8mb4", $username, $password, [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-        PDO::ATTR_TIMEOUT => 2,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
     ]);
-} catch (Exception $e) { /* không có DB thì trang dùng dữ liệu mẫu */ }
+} catch (PDOException $e) {
+    die("Lỗi kết nối CSDL: " . $e->getMessage());
+}
+?>
