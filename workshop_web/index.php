@@ -1,5 +1,30 @@
 <?php
+// Dung chung PHP session voi Backend de biet tai khoan da dang nhap.
+if (session_status() !== PHP_SESSION_ACTIVE) {
+    ini_set('session.use_strict_mode', '1');
+    session_set_cookie_params([
+        'httponly' => true, 'samesite' => 'Lax',
+        'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'
+    ]);
+    session_start();
+}
 require __DIR__ . '/config.php';
+$loggedIn = false;
+$actorName = '';
+$actorRole = '';
+if (!empty($_SESSION['MaTK']) && $pdo instanceof PDO) {
+    $authCheck = $pdo->prepare('SELECT HoTen, VaiTro FROM taikhoan WHERE MaTK=? AND TrangThai=? LIMIT 1');
+    $authCheck->execute([(int)$_SESSION['MaTK'], 'HOAT_DONG']);
+    $actor = $authCheck->fetch(PDO::FETCH_ASSOC);
+    if ($actor) {
+        $loggedIn = true;
+        $actorName = $actor['HoTen'];
+        $actorRole = $actor['VaiTro'];
+    }
+}
+if ($loggedIn && empty($_SESSION['csrf'])) {
+    $_SESSION['csrf'] = bin2hex(random_bytes(32));
+}
 function e($s){ return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
 function vnd($n){ return number_format((float)$n, 0, ',', '.') . 'đ'; }
 function icon($t){
@@ -33,12 +58,43 @@ $ws = [
 $shop = ['TenCH'=>'Atelier Workshop','DiaChi'=>'Thành phố Hồ Chí Minh','SDT'=>'0900 000 000','GioMoCua'=>'09:00','GioDongCua'=>'21:00','GioiThieu'=>''];
 if ($pdo) { try {
     $rows = $pdo->query("SELECT w.TenWS,w.MoTa,w.HinhAnh,w.ThoiLuong,w.GiaThamKhao,
-      (SELECT fn_so_cho_con_lai(l.MaLich) FROM lich_workshop l WHERE l.MaWS=w.MaWS AND l.TrangThai='MO_DANG_KY' AND l.NgayToChuc>=CURDATE() ORDER BY l.NgayToChuc,l.GioBatDau LIMIT 1) AS ChoConLai
-      FROM workshop w WHERE w.TrangThai='DANG_MO' ORDER BY w.MaWS")->fetchAll();
-    if ($rows) $ws = $rows;
+      l.MaLich,l.NgayToChuc,l.GioBatDau,l.DiaDiem,l.GiaThamGia,
+      CASE WHEN l.MaLich IS NULL THEN NULL ELSE GREATEST(0,l.SoChoToiDa -
+        COALESCE((SELECT SUM(d.SoNguoi) FROM dat_lich d WHERE d.MaLich=l.MaLich AND
+          (d.TrangThai IN ('DA_XAC_NHAN','HOAN_THANH') OR
+           (d.TrangThai='CHO_THANH_TOAN' AND d.HanThanhToan>NOW()))),0)) END AS ChoConLai
+      FROM workshop w LEFT JOIN lich_workshop l ON l.MaLich=(
+        SELECT l2.MaLich FROM lich_workshop l2 WHERE l2.MaWS=w.MaWS
+        AND l2.TrangThai='MO_DANG_KY' AND TIMESTAMP(l2.NgayToChuc,l2.GioBatDau)>NOW()
+        ORDER BY l2.NgayToChuc,l2.GioBatDau,l2.MaLich LIMIT 1)
+      WHERE w.TrangThai='DANG_MO' ORDER BY w.MaWS")->fetchAll();
+    $ws = $rows; // Khong hien thi du lieu gia khi CSDL dang trong
     $c = $pdo->query("SELECT * FROM cuahang LIMIT 1")->fetch();
     if ($c) $shop = array_merge($shop, $c);
 } catch (Exception $ex) {} }
+// Gop ten hien thi cua cac workshop demo cu/moi. Khong thay doi du lieu CSDL.
+function workshop_display_group($name) {
+    $name = trim(mb_strtolower((string)$name, 'UTF-8'));
+    if (in_array($name, ['workshop lam gom', 'lam gom', 'làm gốm', 'workshop làm gốm'], true)) return 'Làm gốm';
+    if (in_array($name, ['workshop lam nen', 'lam nen', 'làm nến', 'workshop làm nến'], true)) return 'Làm nến';
+    return null; // Cac workshop khac giu nguyen ten va ban ghi.
+}
+$mergedWs = [];
+$mergedScore = [];
+foreach ($ws as $w) {
+    $group = workshop_display_group($w['TenWS'] ?? '');
+    $key = $group !== null ? 'group:' . $group : 'workshop:' . ($w['TenWS'] ?? '');
+    if ($group !== null) $w['TenWS'] = $group;
+    // Uu tien workshop co ca sap toi, dia diem va hinh anh; neu bang diem, giu dong moi hon.
+    $score = (!empty($w['MaLich']) ? 10 : 0)
+        + (!empty($w['DiaDiem']) ? 5 : 0)
+        + (!empty($w['HinhAnh']) ? 2 : 0);
+    if (!isset($mergedScore[$key]) || $score >= $mergedScore[$key]) {
+        $mergedWs[$key] = $w;
+        $mergedScore[$key] = $score;
+    }
+}
+$ws = array_values($mergedWs);
 foreach ($ws as &$w) { if (empty($w['HinhAnh'])) $w['HinhAnh'] = auto_img($w['TenWS']); } unset($w);
 $gio = substr($shop['GioMoCua'],0,5).' – '.substr($shop['GioDongCua'],0,5);
 $col = ['#f7c3d6','#b3d0ea','#c6b5ea','#ffeea5','#f7c6b2','#c5e6c9'];
@@ -49,6 +105,12 @@ $v = @filemtime(__DIR__.'/assets/css/style.css');
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= e($shop['TenCH']) ?> – Workshop thủ công</title>
 <link rel="stylesheet" href="assets/css/style.css?v=<?= $v ?>">
+<style>
+.menu-logout {display:block;width:100%;text-align:left;border:0;background:transparent;
+  color:inherit;font:inherit;font-size:13px;padding:8px 12px;border-radius:8px;cursor:pointer}
+.menu-logout:hover {background:var(--gray)}
+.menu > li > a.cart-icon-link {font-size:21px;line-height:1;display:inline-flex;align-items:center;opacity:1}
+</style>
 </head><body>
 
 <nav class="nav"><ul class="menu">
@@ -58,14 +120,34 @@ $v = @filemtime(__DIR__.'/assets/css/style.css');
   <li class="has-sub"><a href="#workshop">Dịch vụ workshop</a>
     <ul class="sub"><?php foreach ($ws as $w): ?><li><a href="#workshop"><?= icon($w['TenWS']) ?> <?= e($w['TenWS']) ?></a></li><?php endforeach; ?></ul></li>
   <li><a href="#khong-gian">Không gian</a></li>
-  <li><a href="backend/lichcuatoi.php">Lịch của tôi</a></li>
-  <li><a href="backend/hoadoncuatoi.php">Hóa đơn</a></li>
-  <li><a href="backend/bangdieukhien.php">Quản lý</a></li>
+  <li><a href="backend/cuahang.php">Cửa hàng sản phẩm</a></li>
   <li><a href="backend/workshop.php">Đặt lịch</a></li>
-  <li><a href="#workshop" title="Cửa hàng sản phẩm đang được tích hợp">Cửa hàng sản phẩm</a></li>
-  <li><a href="#lien-he">Hỗ trợ / Liên hệ</a></li>
-  <li class="has-sub"><a href="#">Đăng nhập / Đăng ký</a>
+  <?php if ($loggedIn && $actorRole==='KHACH_HANG'): ?><li><a href="backend/hoadoncuatoi.php">Hóa đơn</a></li><?php endif; ?>
+  <li><a href="#lien-he">Hỗ trợ</a></li>
+  <?php if ($loggedIn && $actorRole==='KHACH_HANG'): ?>
+  <li><a href="backend/lichcuatoi.php" class="cart-icon-link" title="Giỏ hàng" aria-label="Giỏ hàng">🛒</a></li>
+  <?php endif; ?>
+  <?php if ($loggedIn && in_array($actorRole, ['NHAN_VIEN','ADMIN'], true)): ?><li><a href="backend/bangdieukhien.php">Quản lý</a></li><?php endif; ?>
+  <?php if ($loggedIn): ?>
+  <li class="has-sub"><a href="backend/hosocuatoi.php">Hồ sơ</a>
+    <ul class="sub">
+      <li><a href="backend/hosocuatoi.php">👤 <?= e($actorName) ?></a></li>
+      <?php if (in_array($actorRole, ['NHAN_VIEN','ADMIN'], true)): ?>
+      <li><a href="backend/bangdieukhien.php">Bảng điều khiển nhân viên</a></li>
+      <?php else: ?>
+      <li><a href="backend/lichcuatoi.php">Lịch đã đặt</a></li>
+      <li><a href="backend/hoadoncuatoi.php">Hóa đơn của tôi</a></li>
+      <?php endif; ?>
+      <li><form method="post" action="backend/logout.php">
+        <input type="hidden" name="csrf" value="<?= e($_SESSION['csrf']) ?>">
+        <button class="menu-logout" type="submit">Đăng xuất</button>
+      </form></li>
+    </ul>
+  </li>
+  <?php else: ?>
+  <li class="has-sub"><a href="backend/login.php">Đăng nhập / Đăng ký</a>
     <ul class="sub"><li><a href="backend/login.php">Đăng nhập</a></li><li><a href="backend/dangky.php">Đăng ký</a></li></ul></li>
+  <?php endif; ?>
 </ul><button class="burger">☰</button></nav>
 
 <main class="wrap">
@@ -87,7 +169,9 @@ $v = @filemtime(__DIR__.'/assets/css/style.css');
   <?php foreach ($ws as $i => $w): ?>
     <a class="c" href="backend/workshop.php" style="--bg:<?= $col[$i % 6] ?>">
       <small>WORKSHOP</small><h3><?= e($w['TenWS']) ?></h3>
-      <p>⏱ <?= (int)$w['ThoiLuong'] ?> phút · Từ <?= vnd($w['GiaThamKhao']) ?></p>
+      <p>⏱ <?= (int)$w['ThoiLuong'] ?> phút · <?= vnd($w['GiaThamGia'] ?? $w['GiaThamKhao']) ?>/người</p>
+      <?php if (!empty($w['NgayToChuc'])): ?><p>📅 <?= e(date('d/m/Y',strtotime($w['NgayToChuc']))) ?> · <?= e(substr((string)$w['GioBatDau'],0,5)) ?></p><?php endif; ?>
+      <?php if (!empty($w['DiaDiem'])): ?><p>📍 <?= e($w['DiaDiem']) ?></p><?php endif; ?>
       <?php if (isset($w['ChoConLai']) && $w['ChoConLai'] !== null): ?><p class="seat"><?= (int)$w['ChoConLai']>0 ? 'Buổi gần nhất còn '.(int)$w['ChoConLai'].' chỗ' : 'Buổi gần nhất hết chỗ' ?></p><?php endif; ?>
       <div class="pic"><?php if ($w['HinhAnh']): ?><img src="<?= e($w['HinhAnh']) ?>" alt=""><?php else: ?><span><?= icon($w['TenWS']) ?></span><?php endif; ?></div>
     </a>

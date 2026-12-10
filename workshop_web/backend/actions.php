@@ -345,7 +345,7 @@ try {
                 'CALL SP_GHI_NHAN_THANH_TOAN(?,?,?,?,@result_id)',
                 [
                     positive_input('mahd'),
-                    required_text('mayeucau', 100),
+                    (trim((string)($_POST['mayeucau'] ?? '')) !== '' ? required_text('mayeucau', 100) : ('STAFF-' . bin2hex(random_bytes(16)))),
                     positive_input('sotien'),
                     required_text('phuongthuc', 30)
                 ],
@@ -362,7 +362,7 @@ try {
                 'CALL SP_THANH_TOAN_KY_GUI(?,?,?,@result_id)',
                 [
                     positive_input('mahd'),
-                    required_text('mayeucau', 100),
+                    (trim((string)($_POST['mayeucau'] ?? '')) !== '' ? required_text('mayeucau', 100) : ('STAFF-KG-' . bin2hex(random_bytes(16)))),
                     required_text('phuongthuc', 30)
                 ],
                 'out'
@@ -371,6 +371,20 @@ try {
             break;
     }
 
+    if ($a === 'checkin') {
+        $_SESSION['flash_success'] = 'Check-in thành công.';
+        $back = (string)($_POST['return_ngay'] ?? '');
+        header('Location: checkin.php' . (preg_match('/^\d{4}-\d{2}-\d{2}$/D', $back) ? '?ngay='.$back : ''), true, 303);
+        exit;
+    }
+    if ($a === 'capnhatsanpham') {
+        $_SESSION['flash_success'] = 'Cập nhật trạng thái thành phẩm thành công.';
+        header('Location: quanly_kygui.php', true, 303);exit;
+    }
+    if ($a === 'thanhtoankygui') {
+        $_SESSION['flash_success'] = 'Đã xác nhận thanh toán ký gửi sau khi thực nhận tiền.';
+        header('Location: quanly_nghiepvu.php', true, 303);exit;
+    }
     // Chuyển hướng sau POST để tránh gửi lại khi F5
     if (in_array($a, ['huylich', 'laphoadon', 'thanhtoan'], true)) {
         $_SESSION['flash_success'] = $a === 'huylich'
@@ -413,7 +427,10 @@ try {
         'Action ' . $a . ': ' . $e->getMessage()
     );
 
-    if (in_array($a, ['huylich', 'laphoadon', 'thanhtoan'], true)) {
+    if (in_array($a, ['huylich', 'laphoadon', 'thanhtoan', 'checkin', 'capnhatsanpham', 'thanhtoankygui'], true)) {
+        if ($a === 'checkin') {$_SESSION['flash_error'] = 'Check-in không thành công: lượt đã check-in, chưa xác nhận hoặc số người không phù hợp.'; header('Location: checkin.php', true, 303);exit;}
+        if ($a === 'capnhatsanpham') {$_SESSION['flash_error'] = 'Không thể cập nhật thành phẩm; kiểm tra trạng thái hiện tại.';header('Location: quanly_kygui.php',true,303);exit;}
+        if ($a === 'thanhtoankygui') {$_SESSION['flash_error'] = 'Không ghi nhận được tiền ký gửi; kiểm tra hóa đơn và thời hạn.';header('Location: thanhtoankygui.php',true,303);exit;}
         $_SESSION['flash_error'] = $a === 'huylich'
             ? 'Khong huy duoc. Luot dat da lap hoa don, da huy, hoac khong thuoc tai khoan.'
             : ($a === 'laphoadon'
