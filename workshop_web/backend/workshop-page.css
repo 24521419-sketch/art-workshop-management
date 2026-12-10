@@ -1,0 +1,49 @@
+/* Dùng chung phong cách trang chủ và trang Hóa đơn; không tác động đến CSS các trang khác. */
+.nav {padding:0;border:0;height:54px;position:sticky;top:0;z-index:90;background:rgba(245,245,247,.94);backdrop-filter:blur(20px)}
+.nav .menu {height:54px;margin:0 auto;padding:0 20px;gap:clamp(10px,1.55vw,26px);font-size:15px;font-weight:400}
+.nav .menu>li>a {color:#303036;margin:0;font-size:15px;font-weight:400;opacity:.84;white-space:nowrap}
+.nav .menu>li>a:hover,.nav .menu>li>a[aria-current="page"] {color:#8a1538;opacity:1}
+.nav .sub {z-index:91}
+.nav .sub a {color:#303036;margin:0;font-size:14px}
+.nav .burger {right:18px;top:9px;color:#8a1538}
+.nav-logout-form {padding:0;margin:0}
+.nav-logout {display:block;width:100%;font:inherit;font-size:14px;text-align:left;color:#303036;border:0;background:none;border-radius:8px;padding:8px 12px;cursor:pointer}
+.nav-logout:hover {background:#f5f5f7}
+.booking-page {max-width:1160px;margin:34px auto 80px;padding:0 22px}
+.booking-intro {margin:12px 0 28px}
+.booking-back {display:inline-block;color:#8a1538;font-size:15px;margin-bottom:13px}
+.booking-intro h1 {color:#8a1538;font-size:clamp(30px,3.2vw,42px);line-height:1.2;margin:0 0 12px}
+.booking-intro>p {color:#6e6e73;font-size:15px;margin:0 0 9px}
+.booking-intro .booking-welcome {color:#433b43}
+.booking-intro .booking-welcome a {color:#8a1538;text-decoration:underline}
+.booking-success {color:#176b4d!important}
+.booking-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;align-items:stretch}
+.booking-card {min-width:0;background:#fff;border:1px solid #eadfe4;border-radius:24px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 10px 35px rgba(138,21,56,.035)}
+.booking-photo {width:100%;height:185px;object-fit:cover;display:block;background:#f6d5df}
+.booking-photo-placeholder {display:grid;place-items:center;font-size:68px;color:#9b3155}
+.booking-card-body {padding:23px;display:flex;flex-direction:column;flex:1}
+.booking-card h2 {color:#8a1538;font-size:24px;line-height:1.2;margin:0 0 16px;overflow-wrap:anywhere}
+.booking-details {font-size:14px;color:#49414b}
+.booking-details p {margin:0 0 10px;overflow-wrap:anywhere}
+.booking-seats {border-top:1px solid #efe5e8;padding-top:13px;margin:8px 0 16px;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;color:#6e6e73}
+.booking-seats strong.available {color:#176b4d;font-size:14px}
+.booking-seats strong.sold-out {color:#a42635;font-size:14px}
+.booking-form {margin-top:auto}
+.booking-form label {display:block;font-size:14px;margin:0 0 6px;color:#292438}
+.booking-form input[type=number] {display:block;width:100%;height:41px;border:1px solid #e1cbd3;border-radius:9px;padding:8px 12px;margin:0 0 12px;font:inherit;background:#fff}
+.booking-form button,.booking-button {display:inline-block;padding:11px 17px;border:0;border-radius:9px;background:#981846;color:#fff;font-size:14px;font-weight:500;cursor:pointer;text-align:center}
+.booking-form button:hover,.booking-button:hover {background:#781034;color:#fff}
+.booking-notice {color:#6e6e73;font-size:14px;margin-top:auto}
+.booking-empty {padding:28px;background:#fff;border-radius:20px}
+.booking-footer {text-align:center;font-size:13px;color:#6e6e73;border-top:1px solid #e6dce0;margin-top:36px;padding:22px}
+@media(max-width:1150px) {
+ .nav .burger {display:block}
+ .nav .menu {display:none;position:absolute;top:54px;left:0;right:0;height:auto;padding:12px 24px;gap:0;align-items:flex-start;flex-direction:column;background:#fff;box-shadow:0 15px 25px rgba(0,0,0,.08);max-height:75vh;overflow-y:auto}
+ .nav .menu.show {display:flex}
+ .nav .menu>li {width:100%;padding:9px 0}
+ .nav .sub {position:static;box-shadow:none;padding-left:12px}
+ .nav .has-sub:hover .sub {display:none}
+ .nav .has-sub.open .sub {display:block}
+}
+@media(max-width:1000px) {.booking-grid {grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px) {.booking-grid {grid-template-columns:1fr}.booking-page {margin:24px auto;padding:0 15px}.booking-photo {height:205px}}

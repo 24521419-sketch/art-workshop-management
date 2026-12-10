@@ -13,6 +13,17 @@ try {
     $stmt->closeCursor();
     $newId=(int)$pdo->query('SELECT @new_ma_dat_lich')->fetchColumn();
     if ($newId<=0) throw new RuntimeException('Procedure khong tra MaDatLich');
+    // Sau khi dat lich, tu tao hoa don WORKSHOP (procedure kiem tra trung lap).
+    // Khong tu ghi nhan thanh toan; khach phai chuyen khoan va NV doi soat.
+    try {
+        $pdo->exec('SET @new_ma_hd = NULL');
+        $st=$pdo->prepare('CALL SP_LAP_HOA_DON_WORKSHOP(?,@new_ma_hd)');
+        $st->execute([$newId]);$st->closeCursor();
+        $maHD=(int)$pdo->query('SELECT @new_ma_hd')->fetchColumn();
+        if($maHD>0){header('Location: thanhtoan_online.php?mahd='.$maHD,true,303);exit;}
+    } catch(Throwable $invoiceError) {
+        error_log('booking-created-invoice-failed: '.$invoiceError->getMessage());
+    }
     header('Location: lichcuatoi.php?created='.$newId); exit;
 } catch (Throwable $e) {
     error_log('Booking error: '.$e->getMessage());
