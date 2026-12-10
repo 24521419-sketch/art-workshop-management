@@ -1,0 +1,125 @@
+-- file này chỉ chứa dữ liệu mẫu (INSERT INTO) để khởi tạo và test hệ thống.
+
+USE `workshop_db`;
+
+START TRANSACTION;
+
+INSERT INTO `danhmuc_workshop` (`MaDM`, `TenDM`, `MoTa`) VALUES
+(1, 'Làm gốm', 'Tạo hình và trang trí sản phẩm gốm.'),
+(2, 'Làm nến', 'Làm nến thơm thủ công.'),
+(3, 'Cắm hoa', 'Trải nghiệm cắm hoa và phối màu.'),
+(4, 'Vẽ tranh', 'Trải nghiệm vẽ tranh sáng tạo.'),
+(5, 'Làm bánh', 'Workshop lam banh thu cong'),
+(6, 'Theu', 'Workshop theu thu cong');
+
+INSERT INTO `taikhoan` (`MaTK`, `HoTen`, `Email`, `SDT`, `MatKhau`, `VaiTro`, `TrangThai`, `NgayTao`) VALUES
+(1, 'Nguyen Thi A', 'demobf4ef50e@example.com', '0912345678', '$2y$10$ZvaRjOYIwCnGw0ThqPdUY.MB7K6vaCuB9eEpAyZzp7TlvZwrhwOR6', 'KHACH_HANG', 'HOAT_DONG', '2026-11-30 13:22:19'),
+(2, 'Nguyễn Minh Anh', 'kh@gmail.com', '0912345678', '$2y$10$w7B1/IP06sfuWl7G.esy4.gzp3TtNlblLasm2rOe6OLNYW64jQkUi', 'KHACH_HANG', 'HOAT_DONG', '2026-11-30 14:18:21'),
+(3, 'Nhan Vien Test', 'nv@gmail.com', '0901234567', '$2y$10$fDlqq0tZk5vxlq0UwH.sx.uBqJjZZPsiDchmmYig3NU/YYWWdo4L6', 'NHAN_VIEN', 'HOAT_DONG', '2026-11-30 14:22:32'),
+(4, 'Khach demo 01', 'demo-seat-01@example.invalid', NULL, 'DEMO_DISABLED_NO_LOGIN', 'KHACH_HANG', 'BI_KHOA', '2026-12-10 00:14:52'),
+(5, 'Khach demo 02', 'demo-seat-02@example.invalid', NULL, 'DEMO_DISABLED_NO_LOGIN', 'KHACH_HANG', 'BI_KHOA', '2026-12-10 00:14:52'),
+(6, 'Khach demo 03', 'demo-seat-03@example.invalid', NULL, 'DEMO_DISABLED_NO_LOGIN', 'KHACH_HANG', 'BI_KHOA', '2026-12-10 00:14:52'),
+(7, 'Khach demo 04', 'demo-seat-04@example.invalid', NULL, 'DEMO_DISABLED_NO_LOGIN', 'KHACH_HANG', 'BI_KHOA', '2026-12-10 00:14:52');
+
+INSERT INTO `khachhang` (`MaKH`, `MaTK`, `NgaySinh`, `GioiTinh`, `DiaChi`) VALUES
+(1, 1, '2004-05-15', 'NU', 'Thu Duc, TP HCM'),
+(2, 2, '2010-06-09', 'NU', 'TP. Hồ Chí Minh'),
+(3, 4, NULL, NULL, NULL),
+(4, 5, NULL, NULL, NULL),
+(5, 6, NULL, NULL, NULL),
+(6, 7, NULL, NULL, NULL);
+
+INSERT INTO `nhanvien` (`MaNV`, `MaTK`, `NgayVaoLam`, `TrangThaiLamViec`) VALUES
+(1, 3, '2026-11-30', 'DANG_LAM');
+
+INSERT INTO `workshop` (`MaWS`, `MaDM`, `TenWS`, `MoTa`, `HinhAnh`, `GiaThamKhao`, `ThoiLuong`, `CanHoanThien`, `ChoPhepKyGuiOnline`, `TrangThai`) VALUES
+(1, 1, 'Workshop Lam Gom', 'Trai nghiem lam gom', NULL, 250000, 120, 0, 1, 'DANG_MO'),
+(2, 2, 'Workshop Lam Nen', 'Trai nghiem lam nen', NULL, 200000, 90, 0, 1, 'DANG_MO'),
+(3, 3, 'Cắm hoa', 'Tu tay cam hoa va phoi mau', NULL, 300000, 90, 0, 1, 'DANG_MO'),
+(4, 5, 'Làm bánh', 'Lam va trang tri banh ngot', NULL, 380000, 150, 0, 1, 'DANG_MO'),
+(5, 1, 'Làm gốm', 'Nan va trang tri gom thu cong', NULL, 350000, 120, 0, 1, 'DANG_MO'),
+(6, 2, 'Làm nến', 'Làm nến thom thu cong', NULL, 280000, 90, 0, 1, 'DANG_MO'),
+(7, 6, 'Thêu tay', 'Thêu tay co ban', NULL, 260000, 120, 0, 1, 'DANG_MO'),
+(8, 4, 'Vẽ tranh', 'Vẽ tranh acrylic cho nguoi moi', NULL, 320000, 120, 0, 1, 'DANG_MO');
+
+INSERT INTO `lich_workshop` (`MaLich`, `MaWS`, `NgayToChuc`, `GioBatDau`, `GioKetThuc`, `DiaDiem`, `SoChoToiDa`, `GiaThamGia`, `TrangThai`) VALUES
+(1, 1, '2026-12-10', '09:00:00', '11:00:00', NULL, 10, 250000, 'MO_DANG_KY'),
+(2, 3, '2026-12-18', '14:00:00', '15:30:00', 'Phong Workshop B - Atelier', 10, 300000, 'MO_DANG_KY'),
+(3, 4, '2026-12-21', '09:00:00', '11:30:00', 'Bep Workshop - Atelier', 10, 380000, 'MO_DANG_KY'),
+(4, 5, '2026-12-17', '09:00:00', '11:00:00', 'Phong Workshop A - Atelier', 12, 350000, 'MO_DANG_KY'),
+(5, 6, '2026-12-19', '09:00:00', '10:30:00', 'Phong Workshop A - Atelier', 8, 280000, 'MO_DANG_KY'),
+(6, 7, '2026-12-22', '14:00:00', '16:00:00', 'Phong Workshop A - Atelier', 10, 260000, 'MO_DANG_KY'),
+(7, 8, '2026-12-20', '14:00:00', '16:00:00', 'Phong Workshop B - Atelier', 15, 320000, 'MO_DANG_KY');
+
+INSERT INTO `dat_lich` (`MaDatLich`, `MaXacNhan`, `MaKH`, `MaLich`, `MaNVTao`, `KenhDat`, `NgayDat`, `SoNguoi`, `DonGia`, `TrangThai`, `HanThanhToan`, `ThoiGianCheckIn`, `SoNguoiThucTe`, `MaNVCheckIn`, `GhiChu`) VALUES
+(1, 'TEST_DL_001', 1, 1, NULL, 'WEBSITE', '2026-11-30 14:05:31', 2, 250000, 'DA_HUY', '2026-11-30 14:20:31', NULL, NULL, NULL, ' [AUTO] Quá hạn thanh toán'),
+(2, 'aadae7a5daa307a84c609122b3eb6cb3', 2, 1, NULL, 'WEBSITE', '2026-11-30 14:19:35', 1, 250000, 'DA_HUY', '2026-11-30 14:34:35', NULL, NULL, NULL, ' [AUTO] Quá hạn thanh toán'),
+(3, '19e5800a56595fb0785a9a67ba699129', 2, 1, NULL, 'WEBSITE', '2026-11-30 15:19:42', 1, 250000, 'DA_XAC_NHAN', '2026-11-30 15:34:42', NULL, NULL, NULL, NULL),
+(4, 'de4687796ed10a840d460021aa13b00d', 2, 1, NULL, 'WEBSITE', '2026-12-07 18:05:39', 1, 250000, 'DA_HUY', '2026-12-07 18:20:39', NULL, NULL, NULL, NULL),
+(5, '0dd6fb73b884d7de3e65aafb96dc9cf4', 2, 1, NULL, 'WEBSITE', '2026-12-07 18:07:43', 1, 250000, 'DA_XAC_NHAN', '2026-12-07 18:22:43', NULL, NULL, NULL, NULL),
+(6, 'DEMO-SEAT-04', 3, 2, NULL, 'WEBSITE', '2026-12-10 00:14:52', 2, 300000, 'DA_XAC_NHAN', NULL, NULL, NULL, NULL, 'DEMO: da thanh toan'),
+(7, 'DEMO-SEAT-05', 6, 2, NULL, 'WEBSITE', '2026-12-10 00:14:52', 1, 300000, 'DA_XAC_NHAN', NULL, NULL, NULL, NULL, 'DEMO: da thanh toan'),
+(8, 'DEMO-SEAT-01', 3, 4, NULL, 'WEBSITE', '2026-12-10 00:14:52', 2, 350000, 'DA_XAC_NHAN', NULL, NULL, NULL, NULL, 'DEMO: da thanh toan'),
+(9, 'DEMO-SEAT-02', 4, 4, NULL, 'WEBSITE', '2026-12-10 00:14:52', 3, 350000, 'DA_XAC_NHAN', NULL, NULL, NULL, NULL, 'DEMO: da thanh toan'),
+(10, 'DEMO-SEAT-03', 5, 4, NULL, 'WEBSITE', '2026-12-10 00:14:52', 1, 350000, 'DA_XAC_NHAN', NULL, NULL, NULL, NULL, 'DEMO: da thanh toan'),
+(11, 'DEMO-SEAT-06', 4, 5, NULL, 'WEBSITE', '2026-12-10 00:14:52', 3, 280000, 'DA_XAC_NHAN', NULL, NULL, NULL, NULL, 'DEMO: da thanh toan'),
+(13, '8eb14f51d50bb61e3922a8ec97494a82', 2, 4, NULL, 'WEBSITE', '2026-12-10 00:17:48', 1, 350000, 'DA_HUY', '2026-12-10 00:32:48', NULL, NULL, NULL, NULL),
+(14, '730fe0431b679c70a1d35883c4001029', 2, 4, NULL, 'WEBSITE', '2026-12-10 11:59:28', 1, 350000, 'DA_HUY', '2026-12-10 12:14:28', NULL, NULL, NULL, ' [AUTO] Quá hạn thanh toán'),
+(15, '300b64ce493e90a3db267b1d524a3637', 2, 5, NULL, 'WEBSITE', '2026-12-10 11:59:38', 1, 280000, 'DA_HUY', '2026-12-10 12:14:38', NULL, NULL, NULL, ' [AUTO] Quá hạn thanh toán'),
+(16, 'e114ea3310ef0eaf2a8c48079ef3baae', 2, 3, NULL, 'WEBSITE', '2026-12-10 11:59:46', 1, 380000, 'DA_HUY', '2026-12-10 12:14:46', NULL, NULL, NULL, ' [AUTO] Quá hạn thanh toán'),
+(17, '92300e8cd87adc5cc2773c1c3cd2165f', 2, 2, NULL, 'WEBSITE', '2026-12-10 12:22:19', 1, 300000, 'DA_HUY', '2026-12-10 12:37:19', NULL, NULL, NULL, ' [AUTO] Quá hạn thanh toán');
+
+INSERT INTO `sanpham_khach` (`MaSPK`, `MaDatLich`, `TenSP`, `HinhAnh`, `NgayTiepNhan`, `TrangThaiXuLy`, `NgayHenNhan`, `NgayBanGiao`, `GhiChu`) VALUES
+(1, 3, 'Bình gốm thủ công #3', '../assets/img/gom.jpg', '2026-12-10 11:55:04', 'HOAN_THANH', NULL, NULL, 'DEMO: thành phẩm mẫu đã hoàn thiện (chỉ dùng local)'),
+(2, 5, 'Bình gốm thủ công #5', '../assets/img/gom.jpg', '2026-12-10 11:55:04', 'HOAN_THANH', NULL, NULL, 'DEMO: thành phẩm mẫu đã hoàn thiện (chỉ dùng local)');
+
+INSERT INTO `kygui` (`MaKyGui`, `MaSPK`, `MaNV`, `NgayYeuCau`, `KenhTiepNhan`, `GiaDeXuat`, `GiaBanCongKhai`, `TyLeHoaHong`, `TrangThai`, `NgayKhachXacNhan`, `NgayDangBan`, `NgayBan`, `GhiChu`) VALUES
+(1, 1, NULL, '2026-12-10 11:55:04', 'TAI_QUAY', 180000, 180000, 10.00, 'DANG_BAN', '2026-12-10 11:55:04', '2026-12-10 11:55:04', NULL, 'DEMO: sản phẩm được đăng bán mẫu tại quầy'),
+(2, 2, NULL, '2026-12-10 11:55:04', 'TAI_QUAY', 180000, 180000, 10.00, 'DANG_BAN', '2026-12-10 11:55:04', '2026-12-10 11:55:04', NULL, 'DEMO: sản phẩm được đăng bán mẫu tại quầy');
+
+INSERT INTO `hoadon` (`MaHD`, `MaKH`, `MaNV`, `KenhBan`, `NgayLap`, `HanThanhToan`, `TongTien`, `GiamGia`, `TrangThaiThanhToan`, `TrangThaiDonHang`, `HoTenNguoiNhan`, `SDTNguoiNhan`, `GhiChu`) VALUES
+(1, 2, NULL, 'WEBSITE', '2026-11-30 14:33:42', '2026-11-30 14:34:35', 250000, 0, 'CHUA_THANH_TOAN', 'DA_HUY', NULL, NULL, NULL),
+(2, 2, NULL, 'WEBSITE', '2026-11-30 15:21:39', '2026-11-30 15:34:42', 250000, 0, 'DA_THANH_TOAN', 'DA_XAC_NHAN', NULL, NULL, NULL),
+(3, 2, NULL, 'WEBSITE', '2026-12-07 18:08:25', '2026-12-07 18:22:43', 250000, 0, 'DA_THANH_TOAN', 'DA_XAC_NHAN', NULL, NULL, NULL),
+(4, 3, NULL, 'WEBSITE', '2026-12-10 00:14:52', NULL, 600000, 0, 'DA_THANH_TOAN', 'DA_XAC_NHAN', NULL, NULL, 'DEMO-INVOICE:DEMO-SEAT-04'),
+(5, 6, NULL, 'WEBSITE', '2026-12-10 00:14:52', NULL, 300000, 0, 'DA_THANH_TOAN', 'DA_XAC_NHAN', NULL, NULL, 'DEMO-INVOICE:DEMO-SEAT-05'),
+(6, 3, NULL, 'WEBSITE', '2026-12-10 00:14:52', NULL, 700000, 0, 'DA_THANH_TOAN', 'DA_XAC_NHAN', NULL, NULL, 'DEMO-INVOICE:DEMO-SEAT-01'),
+(7, 4, NULL, 'WEBSITE', '2026-12-10 00:14:52', NULL, 1050000, 0, 'DA_THANH_TOAN', 'DA_XAC_NHAN', NULL, NULL, 'DEMO-INVOICE:DEMO-SEAT-02'),
+(8, 5, NULL, 'WEBSITE', '2026-12-10 00:14:52', NULL, 350000, 0, 'DA_THANH_TOAN', 'DA_XAC_NHAN', NULL, NULL, 'DEMO-INVOICE:DEMO-SEAT-03'),
+(9, 4, NULL, 'WEBSITE', '2026-12-10 00:14:52', NULL, 840000, 0, 'DA_THANH_TOAN', 'DA_XAC_NHAN', NULL, NULL, 'DEMO-INVOICE:DEMO-SEAT-06'),
+(10, 2, NULL, 'WEBSITE', '2026-12-10 11:59:28', '2026-12-10 12:14:28', 350000, 0, 'CHUA_THANH_TOAN', 'DA_HUY', NULL, NULL, NULL),
+(11, 2, NULL, 'WEBSITE', '2026-12-10 11:59:38', '2026-12-10 12:14:38', 280000, 0, 'CHUA_THANH_TOAN', 'DA_HUY', NULL, NULL, NULL),
+(12, 2, NULL, 'WEBSITE', '2026-12-10 11:59:46', '2026-12-10 12:14:46', 380000, 0, 'CHUA_THANH_TOAN', 'DA_HUY', NULL, NULL, NULL),
+(13, 2, NULL, 'WEBSITE', '2026-12-10 12:11:24', '2026-12-10 12:26:24', 180000, 0, 'CHUA_THANH_TOAN', 'DA_HUY', NULL, NULL, NULL),
+(14, 2, NULL, 'WEBSITE', '2026-12-10 12:22:19', '2026-12-10 12:37:19', 300000, 0, 'CHUA_THANH_TOAN', 'DA_HUY', NULL, NULL, NULL);
+
+INSERT INTO `ct_hoadon` (`MaCTHD`, `MaHD`, `MaDatLich`, `MaKyGui`, `TenHang`, `SoLuong`, `DonGia`, `TyLeHoaHong`, `NgayBanGiao`, `MaNVBanGiao`) VALUES
+(1, 1, 2, NULL, 'Dat workshop #2', 1, 250000, NULL, NULL, NULL),
+(2, 2, 3, NULL, 'Dat workshop #3', 1, 250000, NULL, NULL, NULL),
+(3, 3, 5, NULL, 'Dat workshop #5', 1, 250000, NULL, NULL, NULL),
+(4, 4, 6, NULL, 'Workshop: Cắm hoa', 2, 300000, NULL, NULL, NULL),
+(5, 5, 7, NULL, 'Workshop: Cắm hoa', 1, 300000, NULL, NULL, NULL),
+(6, 6, 8, NULL, 'Workshop: Làm gốm', 2, 350000, NULL, NULL, NULL),
+(7, 7, 9, NULL, 'Workshop: Làm gốm', 3, 350000, NULL, NULL, NULL),
+(8, 8, 10, NULL, 'Workshop: Làm gốm', 1, 350000, NULL, NULL, NULL),
+(9, 9, 11, NULL, 'Workshop: Làm nến', 3, 280000, NULL, NULL, NULL),
+(10, 10, 14, NULL, 'Dat workshop #14', 1, 350000, NULL, NULL, NULL),
+(11, 11, 15, NULL, 'Dat workshop #15', 1, 280000, NULL, NULL, NULL),
+(12, 12, 16, NULL, 'Dat workshop #16', 1, 380000, NULL, NULL, NULL),
+(13, 13, NULL, 2, 'Bình gốm thủ công #5', 1, 180000, 10.00, NULL, NULL),
+(14, 14, 17, NULL, 'Dat workshop #17', 1, 300000, NULL, NULL, NULL);
+
+INSERT INTO `giucho_kygui` (`MaKyGui`, `MaHD`, `NgayGiu`, `HetHan`) VALUES
+(2, 13, '2026-12-10 12:11:24', '2026-12-10 12:26:24');
+
+INSERT INTO `lsthanhtoan` (`MaTT`, `MaHD`, `MaYeuCau`, `NhaCungCap`, `MaGiaoDich`, `LoaiGiaoDich`, `NgayTT`, `SoTien`, `PhuongThuc`, `TrangThai`, `NoiDung`) VALUES
+(4, 2, 'TEST-TT-003', NULL, NULL, 'THANH_TOAN', '2026-11-30 15:27:16', 250000, 'TIEN_MAT', 'THANH_CONG', 'Da xac nhan thu tien'),
+(5, 3, 'TT-HD3-001', NULL, NULL, 'THANH_TOAN', '2026-12-07 18:10:39', 250000, 'TIEN_MAT', 'THANH_CONG', 'Da xac nhan thu tien'),
+(6, 4, 'DEMO-PAY:DEMO-SEAT-04', NULL, NULL, 'THANH_TOAN', '2026-12-10 00:14:52', 600000, 'TIEN_MAT', 'THANH_CONG', 'DEMO: da thu tien'),
+(7, 5, 'DEMO-PAY:DEMO-SEAT-05', NULL, NULL, 'THANH_TOAN', '2026-12-10 00:14:52', 300000, 'TIEN_MAT', 'THANH_CONG', 'DEMO: da thu tien'),
+(8, 6, 'DEMO-PAY:DEMO-SEAT-01', NULL, NULL, 'THANH_TOAN', '2026-12-10 00:14:52', 700000, 'TIEN_MAT', 'THANH_CONG', 'DEMO: da thu tien'),
+(9, 7, 'DEMO-PAY:DEMO-SEAT-02', NULL, NULL, 'THANH_TOAN', '2026-12-10 00:14:52', 1050000, 'TIEN_MAT', 'THANH_CONG', 'DEMO: da thu tien'),
+(10, 8, 'DEMO-PAY:DEMO-SEAT-03', NULL, NULL, 'THANH_TOAN', '2026-12-10 00:14:52', 350000, 'TIEN_MAT', 'THANH_CONG', 'DEMO: da thu tien'),
+(11, 9, 'DEMO-PAY:DEMO-SEAT-06', NULL, NULL, 'THANH_TOAN', '2026-12-10 00:14:52', 840000, 'TIEN_MAT', 'THANH_CONG', 'DEMO: da thu tien');
+
+COMMIT;
