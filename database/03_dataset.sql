@@ -18,8 +18,10 @@ INSERT INTO `taikhoan` (`MaTK`, `HoTen`, `Email`, `SDT`, `MatKhau`, `VaiTro`, `T
 (3, 'Nhan Vien Test', 'nv@gmail.com', '0901234567', '$2y$10$fDlqq0tZk5vxlq0UwH.sx.uBqJjZZPsiDchmmYig3NU/YYWWdo4L6', 'NHAN_VIEN', 'HOAT_DONG', '2026-11-30 14:22:32'),
 (4, 'Khach demo 01', 'demo-seat-01@example.invalid', NULL, 'DEMO_DISABLED_NO_LOGIN', 'KHACH_HANG', 'BI_KHOA', '2026-12-10 00:14:52'),
 (5, 'Khach demo 02', 'demo-seat-02@example.invalid', NULL, 'DEMO_DISABLED_NO_LOGIN', 'KHACH_HANG', 'BI_KHOA', '2026-12-10 00:14:52'),
-(6, 'Khach demo 03', 'demo-seat-03@example.invalid', NULL, 'DEMO_DISABLED_NO_LOGIN', 'KHACH_HANG', 'BI_KHOA', '2026-12-10 00:14:52'),
-(7, 'Khach demo 04', 'demo-seat-04@example.invalid', NULL, 'DEMO_DISABLED_NO_LOGIN', 'KHACH_HANG', 'BI_KHOA', '2026-12-10 00:14:52');
+(6, 'Khach demo 03', 'kh03@example.invalid', NULL, 'DEMO_DISABLED_NO_LOGIN', 'KHACH_HANG', 'BI_KHOA', '2026-12-10 00:14:52'),
+(7, 'Khach demo 04', 'kh04@example.invalid', NULL, 'DEMO_DISABLED_NO_LOGIN', 'KHACH_HANG', 'BI_KHOA', '2026-12-10 00:14:52'),
+(8, 'Khách 05', 'kh05@gmail.com', '0987654321', '$2y$10$Sl6U5RvaZIqti2OVsJ8KmuHHok3HpjVhNSZ.wGFfiX72RBwEvooJS', 'KHACH_HANG', 'HOAT_DONG', '2026-12-10 17:00:00'),
+(9, 'Khách 06', 'kh06@gmail.com', '0987654322', '$2y$10$FWBq8XZrRzTJjzJjddfFS.m2jz9i9r09LXEFvMTA9s4P14esZyEiW', 'KHACH_HANG', 'HOAT_DONG', '2026-12-10 17:00:00');
 
 INSERT INTO `khachhang` (`MaKH`, `MaTK`, `NgaySinh`, `GioiTinh`, `DiaChi`) VALUES
 (1, 1, '2004-05-15', 'NU', 'Thu Duc, TP HCM'),
@@ -27,7 +29,9 @@ INSERT INTO `khachhang` (`MaKH`, `MaTK`, `NgaySinh`, `GioiTinh`, `DiaChi`) VALUE
 (3, 4, NULL, NULL, NULL),
 (4, 5, NULL, NULL, NULL),
 (5, 6, NULL, NULL, NULL),
-(6, 7, NULL, NULL, NULL);
+(6, 7, NULL, NULL, NULL),
+(7, 8, '2000-01-01', 'NU', 'TP. Hồ Chí Minh'),
+(8, 9, '2000-01-01', 'NAM', 'TP. Hồ Chí Minh');
 
 INSERT INTO `nhanvien` (`MaNV`, `MaTK`, `NgayVaoLam`, `TrangThaiLamViec`) VALUES
 (1, 3, '2026-11-30', 'DANG_LAM');
