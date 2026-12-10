@@ -70,8 +70,8 @@ INSERT INTO `dat_lich` (`MaDatLich`, `MaXacNhan`, `MaKH`, `MaLich`, `MaNVTao`, `
 (17, '92300e8cd87adc5cc2773c1c3cd2165f', 2, 2, NULL, 'WEBSITE', '2026-12-10 12:22:19', 1, 300000, 'DA_HUY', '2026-12-10 12:37:19', NULL, NULL, NULL, ' [AUTO] Quá hạn thanh toán');
 
 INSERT INTO `sanpham_khach` (`MaSPK`, `MaDatLich`, `TenSP`, `HinhAnh`, `NgayTiepNhan`, `TrangThaiXuLy`, `NgayHenNhan`, `NgayBanGiao`, `GhiChu`) VALUES
-(1, 3, 'Bình gốm thủ công #3', '../assets/img/gom.jpg', '2026-12-10 11:55:04', 'HOAN_THANH', NULL, NULL, 'DEMO: thành phẩm mẫu đã hoàn thiện (chỉ dùng local)'),
-(2, 5, 'Bình gốm thủ công #5', '../assets/img/gom.jpg', '2026-12-10 11:55:04', 'HOAN_THANH', NULL, NULL, 'DEMO: thành phẩm mẫu đã hoàn thiện (chỉ dùng local)');
+(1, 3, 'Bình gốm thủ công #3', '../assets/img/binhgom3.jpg', '2026-12-10 11:55:04', 'HOAN_THANH', NULL, NULL, 'DEMO: thành phẩm mẫu đã hoàn thiện (chỉ dùng local)'),
+(2, 5, 'Bình gốm thủ công #5', '../assets/img/binhgom5.jpg', '2026-12-10 11:55:04', 'HOAN_THANH', NULL, NULL, 'DEMO: thành phẩm mẫu đã hoàn thiện (chỉ dùng local)');
 
 INSERT INTO `kygui` (`MaKyGui`, `MaSPK`, `MaNV`, `NgayYeuCau`, `KenhTiepNhan`, `GiaDeXuat`, `GiaBanCongKhai`, `TyLeHoaHong`, `TrangThai`, `NgayKhachXacNhan`, `NgayDangBan`, `NgayBan`, `GhiChu`) VALUES
 (1, 1, NULL, '2026-12-10 11:55:04', 'TAI_QUAY', 180000, 180000, 10.00, 'DANG_BAN', '2026-12-10 11:55:04', '2026-12-10 11:55:04', NULL, 'DEMO: sản phẩm được đăng bán mẫu tại quầy'),
