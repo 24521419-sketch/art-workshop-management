@@ -42,7 +42,16 @@ kg_header('Thanh toán chuyển khoản – hóa đơn HD'.$maHD,$u);
 <?php if($hd['TrangThaiThanhToan']==='DA_THANH_TOAN'): ?>
 <p class="badge good">Đã thanh toán – nhân viên đã xác nhận tiền</p>
 <?php elseif(!$payable): ?>
-<p class="badge warn">Đơn đã hết hạn hoặc bị hủy. Không chuyển khoản đơn này; nếu đã chuyển, liên hệ nhân viên đối soát/hoàn tiền.</p>
+<?php if($expired): ?>
+<p class="badge warn">Thanh toán quá hạn (hạn giữ chỗ 15 phút đã kết thúc lúc <?= h($hd['HanThanhToan']) ?>)</p>
+<p class="muted">Đơn hàng đã quá hạn thanh toán nên số chỗ / sản phẩm đã được mở lại cho khách hàng khác. Vui lòng không chuyển khoản cho hóa đơn này; nếu bạn muốn tiếp tục, hãy tạo đơn mới.</p>
+<?php else: ?>
+<p class="badge warn">Đơn hàng đã bị hủy. Không chuyển khoản đơn này; nếu đã chuyển, liên hệ nhân viên đối soát/hoàn tiền.</p>
+<?php endif; ?>
+<div class="inline" style="margin-top:12px">
+  <a class="btn" href="<?= $hd['Loai']==='KY_GUI' ? 'cuahang.php' : 'workshop.php' ?>"><?= $hd['Loai']==='KY_GUI' ? 'Quay lại cửa hàng sản phẩm' : 'Chọn lại lịch workshop' ?></a>
+  <a class="btn secondary" href="hoadoncuatoi.php">Xem hóa đơn của tôi</a>
+</div>
 <?php else: ?>
 <p class="badge warn">Chưa thanh toán. Chỉ được xác nhận sau khi nhân viên đối soát giao dịch thực nhận.</p>
 <?php if($bankReady): ?>
@@ -80,5 +89,5 @@ kg_header('Thanh toán chuyển khoản – hóa đơn HD'.$maHD,$u);
 <p class="badge warn">Chưa cấu hình tài khoản ngân hàng. Quản trị viên cần tạo <code>payment-settings.php</code> từ file mẫu trước khi mở chức năng này.</p>
 <?php endif; ?>
 <?php endif; ?>
-</section><p><a class="btn secondary" href="donhangcuatoi.php">Xem các đơn hàng của tôi</a></p>
+</section><div class="inline"><a class="btn secondary" href="lichcuatoi.php">Giỏ hàng / Lịch đã đặt</a><a class="btn secondary" href="hoadoncuatoi.php">Hóa đơn của tôi</a><a class="btn secondary" href="donhangcuatoi.php">Đơn mua hàng</a></div>
 <?php kg_footer(); ?>

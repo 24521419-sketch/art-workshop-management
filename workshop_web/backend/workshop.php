@@ -1,11 +1,7 @@
 <?php
 require __DIR__ . '/bootstrap.php';
 $sql = "SELECT l.MaLich, w.TenWS, l.NgayToChuc, l.GioBatDau, l.GioKetThuc, l.DiaDiem, l.GiaThamGia, l.SoChoToiDa,
-       l.SoChoToiDa - COALESCE((
-          SELECT SUM(d.SoNguoi) FROM dat_lich d WHERE d.MaLich=l.MaLich
-            AND (d.TrangThai IN ('DA_XAC_NHAN','HOAN_THANH')
-            OR (d.TrangThai='CHO_THANH_TOAN' AND d.HanThanhToan>NOW()))
-       ), 0) AS SoChoCon
+       fn_so_cho_con_lai(l.MaLich) AS SoChoCon
        FROM lich_workshop l JOIN workshop w ON w.MaWS=l.MaWS
        WHERE l.TrangThai='MO_DANG_KY' AND TIMESTAMP(l.NgayToChuc,l.GioBatDau)>NOW()
        ORDER BY l.NgayToChuc,l.GioBatDau LIMIT 100";
@@ -120,7 +116,7 @@ function display_workshop_name(string $name): string {
       <?php if (!empty($i['DiaDiem'])): ?><p>📍 <?= h($i['DiaDiem']) ?></p><?php endif; ?>
       <p>💳 <strong><?= number_format((float)$i['GiaThamGia'],0,',','.') ?> ₫</strong> / người</p>
     </div>
-    <div class="booking-seats"><span>Tổng <?= (int)$i['SoChoToiDa'] ?> chỗ · Đã giữ/đặt <?= max(0,(int)$i['SoChoToiDa'] - $remaining) ?></span><strong class="<?= $remaining ? 'available':'sold-out' ?>"><?= $remaining ? 'Còn '.$remaining.' chỗ' : 'Đã hết chỗ' ?></strong></div>
+    <div class="booking-seats"><span>Tổng <?= (int)$i['SoChoToiDa'] ?> chỗ · Đã giữ/đặt <?= max(0,(int)$i['SoChoToiDa'] - $remaining) ?></span><strong class="<?= $remaining ? 'available':'sold-out' ?>"><?= $remaining ? ($remaining <= 3 ? 'Sắp hết · Còn '.$remaining.' chỗ' : 'Còn '.$remaining.' chỗ') : 'Đã hết chỗ' ?></strong></div>
     <?php if ($customerLoggedIn && $remaining>0): ?>
      <form action="datlich.php" method="post" class="booking-form">
       <input type="hidden" name="csrf" value="<?= h(token()) ?>"><input type="hidden" name="ma_lich" value="<?= (int)$i['MaLich'] ?>">
@@ -130,7 +126,7 @@ function display_workshop_name(string $name): string {
      </form>
     <?php elseif (!$account): ?><a class="booking-button" href="login.php">Đăng nhập để đặt lịch</a>
     <?php elseif (!$customerLoggedIn): ?><p class="booking-notice">Vui lòng dùng tài khoản khách hàng để đặt lịch.</p>
-    <?php else: ?><p class="booking-notice">Buổi workshop này đã hết chỗ.</p><?php endif; ?>
+    <?php else: ?><p class="booking-notice" style="color:#a42635;font-weight:600">Buổi workshop này đã hết chỗ. Vui lòng chọn khung giờ khác hoặc kiểm tra lại sau 15 phút nếu có đơn quá hạn.</p><?php endif; ?>
    </div>
   </article>
   <?php endforeach; ?>

@@ -3,18 +3,14 @@ require_once __DIR__ . '/auth.php';
 $u = require_role('KHACH_HANG');
 $maKH = (int)($u['MaKH'] ?? 0);
 if ($maKH <= 0) { http_response_code(403); exit('Khong tim thay ho so khach hang'); }
-$stmt = $pdo->prepare("SELECT hd.MaHD, ct.MaDatLich, hd.NgayLap, hd.SoTienPhaiTra,
+$stmt = $pdo->prepare("SELECT hd.MaHD, hd.NgayLap, hd.SoTienPhaiTra,
   hd.TrangThaiThanhToan, hd.TrangThaiDonHang, hd.HanThanhToan,
-  dl.TrangThai AS TrangThaiDatLich, dl.HanThanhToan AS HanDatLich,
-  (CASE WHEN hd.TrangThaiThanhToan = 'DA_THANH_TOAN' THEN 'PAID'
-        WHEN hd.TrangThaiDonHang = 'DA_HUY' OR dl.TrangThai = 'DA_HUY'
-          OR (hd.HanThanhToan IS NOT NULL AND hd.HanThanhToan <= NOW())
-          OR (dl.TrangThai = 'CHO_THANH_TOAN' AND dl.HanThanhToan IS NOT NULL AND dl.HanThanhToan <= NOW())
-        THEN 'CANCELLED' ELSE 'PENDING' END) AS DisplayStatus
+  fn_trang_thai_hoa_don(hd.MaHD) AS DisplayStatus,
+  (SELECT ct.MaDatLich FROM ct_hoadon ct WHERE ct.MaHD = hd.MaHD AND ct.MaDatLich IS NOT NULL LIMIT 1) AS MaDatLich,
+  (SELECT ct.MaKyGui FROM ct_hoadon ct WHERE ct.MaHD = hd.MaHD AND ct.MaKyGui IS NOT NULL LIMIT 1) AS MaKyGui,
+  (SELECT ct.TenHang FROM ct_hoadon ct WHERE ct.MaHD = hd.MaHD ORDER BY ct.MaCTHD LIMIT 1) AS TenHang
  FROM hoadon hd
- JOIN ct_hoadon ct ON ct.MaHD = hd.MaHD
- JOIN dat_lich dl ON dl.MaDatLich = ct.MaDatLich
- WHERE dl.MaKH = ? ORDER BY hd.MaHD DESC");
+ WHERE hd.MaKH = ? ORDER BY hd.MaHD DESC");
 $stmt->execute([$maKH]);
 $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 $esc = static fn($v) => htmlspecialchars((string)($v ?? ''), ENT_QUOTES, 'UTF-8');
@@ -112,23 +108,30 @@ $esc = static fn($v) => htmlspecialchars((string)($v ?? ''), ENT_QUOTES, 'UTF-8'
     <h2>Danh sách hóa đơn</h2>
     <p style="color:#6e6e73;margin-bottom:18px;font-size:14px">Trạng thái thanh toán được cập nhật sau khi nhân viên xác nhận tiền đã thu. Hóa đơn còn hạn có thể thanh toán bằng mã VietQR; giao dịch chỉ được xác nhận sau khi nhân viên đối soát.</p>
     <div class="invoice-table"><table>
-      <thead><tr><th>Mã hóa đơn</th><th>Mã đặt lịch</th><th>Ngày lập</th><th>Số tiền</th><th>Hạn thanh toán</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+      <thead><tr><th>Mã hóa đơn</th><th>Loại / Nội dung</th><th>Ngày lập</th><th>Số tiền</th><th>Hạn thanh toán</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
       <tbody>
-      <?php foreach ($rows as $r): ?>
+      <?php foreach ($rows as $r):
+        $st = (string)$r['DisplayStatus'];
+        $loai = !empty($r['MaKyGui']) ? ('Ký gửi #' . (int)$r['MaKyGui']) : ('Đặt lịch #' . (int)$r['MaDatLich']);
+      ?>
         <tr>
           <td><a href="hoadon_in.php?mahd=<?= (int)$r['MaHD'] ?>">HD<?= (int)$r['MaHD'] ?></a></td>
-          <td><?= $esc($r['MaDatLich']) ?></td>
+          <td><strong><?= $esc($loai) ?></strong><?php if (!empty($r['TenHang'])): ?><br><small style="color:#6e6e73"><?= $esc($r['TenHang']) ?></small><?php endif; ?></td>
           <td><?= $esc($r['NgayLap']) ?></td>
           <td><?= number_format((float)$r['SoTienPhaiTra'], 0, ',', '.') ?>đ</td>
-          <td><?= $esc($r['HanThanhToan']) ?></td>
-          <td><?php if ($r['DisplayStatus'] === 'PAID'): ?>
+          <td><?= $esc($r['HanThanhToan'] ?: '—') ?></td>
+          <td><?php if ($st === 'DA_THANH_TOAN'): ?>
             <span class="status" style="color:#137846">Đã thanh toán</span>
-          <?php elseif ($r['DisplayStatus'] === 'CANCELLED'): ?>
-            <span class="status" style="color:#777">Đã hủy / Quá hạn</span>
+          <?php elseif ($st === 'QUA_HAN'): ?>
+            <span class="status" style="color:#a42635">Thanh toán quá hạn</span>
+          <?php elseif ($st === 'DA_HUY'): ?>
+            <span class="status" style="color:#777">Đã hủy</span>
+          <?php elseif ($st === 'DA_HOAN_TIEN'): ?>
+            <span class="status" style="color:#175cd3">Đã hoàn tiền</span>
           <?php else: ?><span class="status" style="color:#ad6d16">Chờ thanh toán</span><?php endif; ?></td>
-          <td><?php if ($r['DisplayStatus'] === 'PENDING'): ?>
+          <td><?php if ($st === 'CHO_THANH_TOAN'): ?>
             <a class="invoice-pay-btn" href="thanhtoan_online.php?mahd=<?= (int)$r['MaHD'] ?>">Thanh toán QR</a>
-          <?php else: ?><span style="color:#888">—</span><?php endif; ?></td>
+          <?php else: ?><a href="hoadon_in.php?mahd=<?= (int)$r['MaHD'] ?>">Xem hóa đơn</a><?php endif; ?></td>
         </tr>
       <?php endforeach; ?>
       <?php if (!$rows): ?><tr><td colspan="7">Bạn chưa có hóa đơn nào. <a href="workshop.php">Khám phá lịch workshop</a></td></tr><?php endif; ?>

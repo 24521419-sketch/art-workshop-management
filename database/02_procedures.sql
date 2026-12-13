@@ -239,6 +239,8 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `SP_HUY_DAT_LICH` (IN `p_MaDatLich` 
   DECLARE v_MaKH BIGINT UNSIGNED;
   DECLARE v_TrangThai VARCHAR(30);
   DECLARE v_MaHD BIGINT UNSIGNED DEFAULT NULL;
+  DECLARE v_HDTrangThaiTT VARCHAR(30) DEFAULT NULL;
+  DECLARE v_DaThu INT DEFAULT 0;
   DECLARE EXIT HANDLER FOR SQLEXCEPTION
     BEGIN ROLLBACK; RESIGNAL; END;
   SELECT MaLich INTO v_MaLich FROM dat_lich WHERE MaDatLich = p_MaDatLich;
@@ -254,7 +256,15 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `SP_HUY_DAT_LICH` (IN `p_MaDatLich` 
   END IF;
   SELECT MIN(MaHD) INTO v_MaHD FROM ct_hoadon WHERE MaDatLich = p_MaDatLich;
   IF v_MaHD IS NOT NULL THEN
-    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Dat lich da lap hoa don: can xu ly hoan tien rieng';
+    SELECT TrangThaiThanhToan INTO v_HDTrangThaiTT FROM hoadon WHERE MaHD = v_MaHD FOR UPDATE;
+    SELECT COUNT(*) INTO v_DaThu FROM lsthanhtoan
+     WHERE MaHD = v_MaHD AND LoaiGiaoDich = 'THANH_TOAN' AND TrangThai = 'THANH_CONG';
+    IF v_HDTrangThaiTT = 'DA_THANH_TOAN' OR v_DaThu > 0 THEN
+      SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Dat lich da thanh toan: can xu ly hoan tien rieng';
+    END IF;
+    UPDATE hoadon SET TrangThaiDonHang = 'DA_HUY' WHERE MaHD = v_MaHD AND TrangThaiThanhToan = 'CHUA_THANH_TOAN';
+    UPDATE yeucau_chuyenkhoan SET TrangThai = 'TU_CHOI', NgayXuLy = NOW()
+     WHERE MaHD = v_MaHD AND TrangThai = 'CHO_DOI_SOAT';
   END IF;
   UPDATE dat_lich SET TrangThai = 'DA_HUY' WHERE MaDatLich = p_MaDatLich;
   COMMIT;
@@ -274,6 +284,10 @@ CREATE DEFINER=`root`@`localhost` PROCEDURE `SP_HUY_DON_QUA_HAN` () BEGIN
    WHERE h.TrangThaiThanhToan='CHUA_THANH_TOAN' AND h.TrangThaiDonHang='CHO_XU_LY'
      AND h.HanThanhToan IS NOT NULL AND h.HanThanhToan<=NOW()
      AND NOT EXISTS (SELECT 1 FROM lsthanhtoan tt WHERE tt.MaHD=h.MaHD AND tt.TrangThai='THANH_CONG');
+
+  DELETE gc FROM giucho_kygui gc
+    JOIN hoadon h ON h.MaHD=gc.MaHD
+   WHERE gc.HetHan<=NOW() AND h.TrangThaiThanhToan<>'DA_THANH_TOAN';
 
   UPDATE hoadon h
     JOIN ct_hoadon ct ON ct.MaHD=h.MaHD AND ct.MaDatLich IS NOT NULL

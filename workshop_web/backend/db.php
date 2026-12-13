@@ -16,6 +16,7 @@ try {
             PDO::ATTR_EMULATE_PREPARES => false
         ]
     );
+    $pdo->exec("SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci");
 } catch (PDOException $e) {
     error_log($e->getMessage());
     exit('Ket noi CSDL that bai!');

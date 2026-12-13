@@ -1,4 +1,5 @@
 <?php
+date_default_timezone_set('Asia/Ho_Chi_Minh');
 // Dung chung PHP session voi Backend de biet tai khoan da dang nhap.
 if (session_status() !== PHP_SESSION_ACTIVE) {
     ini_set('session.use_strict_mode', '1');
@@ -59,10 +60,7 @@ $shop = ['TenCH'=>'Atelier Workshop','DiaChi'=>'Thành phố Hồ Chí Minh','SD
 if ($pdo) { try {
     $rows = $pdo->query("SELECT w.TenWS,w.MoTa,w.HinhAnh,w.ThoiLuong,w.GiaThamKhao,
       l.MaLich,l.NgayToChuc,l.GioBatDau,l.DiaDiem,l.GiaThamGia,
-      CASE WHEN l.MaLich IS NULL THEN NULL ELSE GREATEST(0,l.SoChoToiDa -
-        COALESCE((SELECT SUM(d.SoNguoi) FROM dat_lich d WHERE d.MaLich=l.MaLich AND
-          (d.TrangThai IN ('DA_XAC_NHAN','HOAN_THANH') OR
-           (d.TrangThai='CHO_THANH_TOAN' AND d.HanThanhToan>NOW()))),0)) END AS ChoConLai
+      CASE WHEN l.MaLich IS NULL THEN NULL ELSE fn_so_cho_con_lai(l.MaLich) END AS ChoConLai
       FROM workshop w LEFT JOIN lich_workshop l ON l.MaLich=(
         SELECT l2.MaLich FROM lich_workshop l2 WHERE l2.MaWS=w.MaWS
         AND l2.TrangThai='MO_DANG_KY' AND TIMESTAMP(l2.NgayToChuc,l2.GioBatDau)>NOW()
@@ -137,6 +135,7 @@ $v = @filemtime(__DIR__.'/assets/css/style.css');
       <?php else: ?>
       <li><a href="backend/lichcuatoi.php">Lịch đã đặt</a></li>
       <li><a href="backend/hoadoncuatoi.php">Hóa đơn của tôi</a></li>
+      <li><a href="backend/donhangcuatoi.php">Đơn hàng ký gửi</a></li>
       <?php endif; ?>
       <li><form method="post" action="backend/logout.php">
         <input type="hidden" name="csrf" value="<?= e($_SESSION['csrf']) ?>">
@@ -172,7 +171,7 @@ $v = @filemtime(__DIR__.'/assets/css/style.css');
       <p>⏱ <?= (int)$w['ThoiLuong'] ?> phút · <?= vnd($w['GiaThamGia'] ?? $w['GiaThamKhao']) ?>/người</p>
       <?php if (!empty($w['NgayToChuc'])): ?><p>📅 <?= e(date('d/m/Y',strtotime($w['NgayToChuc']))) ?> · <?= e(substr((string)$w['GioBatDau'],0,5)) ?></p><?php endif; ?>
       <?php if (!empty($w['DiaDiem'])): ?><p>📍 <?= e($w['DiaDiem']) ?></p><?php endif; ?>
-      <?php if (isset($w['ChoConLai']) && $w['ChoConLai'] !== null): ?><p class="seat"><?= (int)$w['ChoConLai']>0 ? 'Buổi gần nhất còn '.(int)$w['ChoConLai'].' chỗ' : 'Buổi gần nhất hết chỗ' ?></p><?php endif; ?>
+      <?php if (isset($w['ChoConLai']) && $w['ChoConLai'] !== null): ?><p class="seat"<?= (int)$w['ChoConLai']<=0 ? ' style="color:#b42318"' : '' ?>><?= (int)$w['ChoConLai']>0 ? 'Buổi gần nhất còn '.(int)$w['ChoConLai'].' chỗ' : 'Buổi gần nhất đã hết chỗ' ?></p><?php endif; ?>
       <div class="pic"><?php if ($w['HinhAnh']): ?><img src="<?= e($w['HinhAnh']) ?>" alt=""><?php else: ?><span><?= icon($w['TenWS']) ?></span><?php endif; ?></div>
     </a>
   <?php endforeach; ?>

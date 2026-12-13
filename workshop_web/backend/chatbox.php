@@ -76,7 +76,7 @@ function bot_tra_loi(PDO $pdo, string $msg): ?string {
     $t = khong_dau($msg);
 
     if (co($t, ['huy'])) {
-        return 'Bạn có thể tự hủy lượt đặt trong mục "Hủy lịch" khi lượt đặt chưa được lập hóa đơn. Nếu đã có hóa đơn, vui lòng chọn "Gặp nhân viên" để được hỗ trợ.';
+        return 'Bạn có thể tự hủy lượt đặt trong mục "Lịch của tôi" hoặc "Hủy lịch" khi lượt đặt chưa thanh toán. Nếu đã thanh toán, vui lòng chọn "Gặp nhân viên" để được hỗ trợ.';
     }
     if (co($t, ['thanh toan', 'chuyen khoan', 'tra tien', 'giu cho', 'het han'])) {
         return 'Sau khi đặt lịch, chỗ của bạn được giữ 15 phút. Bạn thanh toán tại cửa hàng hoặc chuyển khoản, nhân viên sẽ xác nhận khi đã nhận tiền. Quá hạn giữ chỗ mà chưa thanh toán, chỗ sẽ được nhả cho khách khác.';
@@ -98,9 +98,7 @@ function bot_tra_loi(PDO $pdo, string $msg): ?string {
     if (co($t, ['lich', 'khi nao', 'ngay nao', 'con cho', 'con trong', 'cho trong'])) {
         $rows = $pdo->query(
             "SELECT w.TenWS, l.NgayToChuc, l.GioBatDau, l.GiaThamGia,
-                    l.SoChoToiDa - COALESCE((SELECT SUM(d.SoNguoi) FROM dat_lich d WHERE d.MaLich = l.MaLich
-                        AND (d.TrangThai IN ('DA_XAC_NHAN','HOAN_THANH')
-                             OR (d.TrangThai='CHO_THANH_TOAN' AND d.HanThanhToan > NOW()))),0) AS ConTrong
+                    fn_so_cho_con_lai(l.MaLich) AS ConTrong
                FROM lich_workshop l JOIN workshop w ON w.MaWS = l.MaWS
               WHERE l.TrangThai='MO_DANG_KY' AND TIMESTAMP(l.NgayToChuc, l.GioBatDau) > NOW()
               ORDER BY l.NgayToChuc, l.GioBatDau LIMIT 6")->fetchAll();

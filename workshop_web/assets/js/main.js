@@ -2,7 +2,7 @@ $(function () {
   // Menu dropdown (mobile) + submenu
   $('.burger').on('click', function () { $('.menu').toggleClass('show'); });
   $('.has-sub > a').on('click', function (e) {
-    if ($(window).width() <= 800) { e.preventDefault(); $(this).parent().toggleClass('open'); }
+    if ($(window).width() <= 1150) { e.preventDefault(); $(this).parent().toggleClass('open'); }
   });
 
   // Hiệu ứng hiện dần khi cuộn

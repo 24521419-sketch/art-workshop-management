@@ -14,6 +14,7 @@ $customerLinks = [
     ['Lịch của tôi', 'lichcuatoi.php', 'Theo dõi các lượt đặt lịch', '📅'],
     ['Hủy đặt lịch', 'huylich.php', 'Hủy các lượt đặt đủ điều kiện', '↩'],
     ['Hóa đơn của tôi', 'hoadoncuatoi.php', 'Kiểm tra, xem và in hóa đơn', '🧾'],
+    ['Đơn hàng ký gửi', 'donhangcuatoi.php', 'Theo dõi đơn mua sản phẩm & thanh toán QR', '🛒'],
     ['Ký gửi sản phẩm', 'kygui_cuatoi.php', 'Gửi yêu cầu và xác nhận giá ký gửi', '📦'],
     ['Thành phẩm của tôi', 'thanhpham_cuatoi.php', 'Theo dõi nung, hoàn thiện và nhận thành phẩm', '🏺'],
     ['Cửa hàng ký gửi', 'cuahang.php', 'Mua sản phẩm thủ công', '🛍️'],

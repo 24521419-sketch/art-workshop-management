@@ -1,4 +1,3 @@
-
 <?php
 require __DIR__ . '/bootstrap.php';
 
@@ -90,10 +89,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <html lang="vi">
 <head>
     <meta charset="utf-8">
-    <title>Đăng nhập</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Đăng nhập – Atelier Workshop</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<nav><a href="../index.php">← Trang chủ</a><a href="workshop.php">Đặt lịch</a><a href="cuahang.php">Cửa hàng sản phẩm</a></nav>
 <main>
     <section class="panel">
         <h1>Đăng nhập</h1>

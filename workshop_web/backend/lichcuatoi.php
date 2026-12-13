@@ -3,7 +3,8 @@ require __DIR__ . '/bootstrap.php';
 $maKH = require_customer();
 // Hien thi lich moi nhat truoc; tinh trang thanh toan tu hoa don that, khong doan theo TrangThai dat lich.
 $sql = "SELECT d.MaDatLich,d.MaLich,w.TenWS,l.NgayToChuc,l.GioBatDau,l.GioKetThuc,l.DiaDiem,
-   d.SoNguoi,d.TongTien,d.TrangThai,d.HanThanhToan,
+   d.SoNguoi,d.TongTien,d.TrangThai,d.HanThanhToan,d.GhiChu,
+   (d.TrangThai='CHO_THANH_TOAN' AND d.HanThanhToan IS NOT NULL AND d.HanThanhToan<=NOW()) AS DaQuaHan,
    (SELECT hd.MaHD FROM hoadon hd JOIN ct_hoadon ct ON ct.MaHD=hd.MaHD
       WHERE ct.MaDatLich=d.MaDatLich ORDER BY hd.MaHD DESC LIMIT 1) AS MaHD,
    (SELECT hd.TrangThaiThanhToan FROM hoadon hd JOIN ct_hoadon ct ON ct.MaHD=hd.MaHD
@@ -31,9 +32,14 @@ function lich_ws_name($name):string {
    if(in_array($n,['workshop lam nen','workshop làm nến','lam nen','làm nến'],true)) return 'Làm nến';
    return (string)$name;
 }
+function lich_is_expired($row): bool {
+   if ((int)($row['DaQuaHan'] ?? 0) === 1) return true;
+   if ($row['TrangThai'] === 'DA_HUY' && mb_stripos((string)($row['GhiChu'] ?? ''), 'Quá hạn thanh toán') !== false) return true;
+   return false;
+}
 function lich_group($row):string {
-   if($row['TrangThaiThanhToan']==='DA_THANH_TOAN') return 'paid';
-   if($row['TrangThai']==='DA_HUY' || ($row['TrangThai']==='CHO_THANH_TOAN' && !empty($row['HanThanhToan']) && strtotime((string)$row['HanThanhToan'])<=time())) return 'cancelled';
+   if($row['TrangThaiThanhToan']==='DA_THANH_TOAN' || $row['TrangThai']==='DA_XAC_NHAN' || $row['TrangThai']==='HOAN_THANH') return 'paid';
+   if($row['TrangThai']==='DA_HUY' || (int)($row['DaQuaHan'] ?? 0) === 1) return 'cancelled';
    return 'pending';
 }
 $groups=['pending'=>[],'paid'=>[],'cancelled'=>[]];
@@ -103,9 +109,10 @@ $me->execute([(int)$_SESSION['MaTK']]);$name=$me->fetchColumn() ?: 'Khách hàng
  <div class="cart-grid" id="cart-grid">
  <?php foreach($rows as $r):
    $group=lich_group($r);$photo=lich_photo($r['TenWS']);
-   $canPay=$group==='pending' && $r['TrangThai']==='CHO_THANH_TOAN' && !empty($r['MaHD']) && !empty($r['HanThanhToan']) && strtotime((string)$r['HanThanhToan'])>time();
-   $canCancel=in_array($r['TrangThai'],['CHO_THANH_TOAN','DA_XAC_NHAN'],true);
-   $statusTitle=$group==='cancelled'?'Đã hủy':($group==='paid'?'Đã thanh toán':($r['TrangThai']==='CHO_THANH_TOAN'?'Chờ thanh toán':'Đang xử lý'));
+   $isExpired=lich_is_expired($r);
+   $canPay=$group==='pending' && $r['TrangThai']==='CHO_THANH_TOAN' && !empty($r['MaHD']) && (int)($r['DaQuaHan'] ?? 0) === 0;
+   $canCancel=$group==='pending' && $r['TrangThai']==='CHO_THANH_TOAN' && $r['TrangThaiThanhToan']!=='DA_THANH_TOAN';
+   $statusTitle=$isExpired?'Thanh toán quá hạn':($group==='cancelled'?'Đã hủy':($group==='paid'?'Đã thanh toán':($r['TrangThai']==='CHO_THANH_TOAN'?'Chờ thanh toán':'Đang xử lý')));
  ?>
  <article class="cart-card" data-group="<?= h($group) ?>">
   <?php if($photo): ?><img class="cart-photo" src="<?= h($photo) ?>" alt="Hình ảnh workshop <?= h(lich_ws_name($r['TenWS'])) ?>" loading="lazy">
@@ -118,10 +125,11 @@ $me->execute([(int)$_SESSION['MaTK']]);$name=$me->fetchColumn() ?: 'Khách hàng
    <p>👥 <?= (int)$r['SoNguoi'] ?> người</p>
    <p class="cart-price"><?= number_format((float)$r['TongTien'],0,',','.') ?> ₫</p>
    <?php if($group==='pending' && !empty($r['HanThanhToan'])): ?><p class="cart-deadline">Hạn thanh toán: <?= h(date('d/m/Y H:i',strtotime((string)$r['HanThanhToan']))) ?></p><?php endif; ?>
+   <?php if($isExpired): ?><p class="cart-deadline">Đơn đã quá hạn giữ chỗ 15 phút — số chỗ đã được hoàn trả lại hệ thống.</p><?php endif; ?>
    <div class="cart-actions">
     <?php if($canPay): ?><a class="cart-primary" href="thanhtoan_online.php?mahd=<?= (int)$r['MaHD'] ?>">Thanh toán QR</a><?php endif; ?>
     <?php if(!empty($r['MaHD'])): ?><a class="cart-secondary" href="hoadon_in.php?mahd=<?= (int)$r['MaHD'] ?>">Xem hóa đơn</a><?php endif; ?>
-    <?php if($canCancel): ?><form method="post" action="actions.php" onsubmit="return confirm('Bạn chắc chắn muốn hủy lượt đặt này? Lượt đã lập hóa đơn có thể không được phép hủy.');"><input type="hidden" name="csrf" value="<?= h(token()) ?>"><input type="hidden" name="action" value="huylich"><input type="hidden" name="madatlich" value="<?= (int)$r['MaDatLich'] ?>"><button type="submit" class="cart-danger">Hủy lịch</button></form><?php endif; ?>
+    <?php if($canCancel): ?><form method="post" action="actions.php" onsubmit="return confirm('Bạn chắc chắn muốn hủy lượt đặt này và hoàn trả lại số chỗ trống?');"><input type="hidden" name="csrf" value="<?= h(token()) ?>"><input type="hidden" name="action" value="huylich"><input type="hidden" name="madatlich" value="<?= (int)$r['MaDatLich'] ?>"><button type="submit" class="cart-danger">Hủy lịch</button></form><?php endif; ?>
    </div>
   </div>
  </article>

@@ -35,6 +35,13 @@ function profileValue($v) { return ($v===null || $v==='') ? 'Chưa cập nhật'
 .profile-button.secondary{background:#f5f5f7;color:#8a1538}
 .menu-logout{display:block;width:100%;text-align:left;border:0;background:transparent;padding:8px 12px;border-radius:8px;font:inherit;font-size:13px;cursor:pointer}
 .menu-logout:hover{background:#f5f5f7}
+.nav{padding:0;border:0;height:54px;position:sticky;top:0;z-index:90;background:rgba(245,245,247,.94);backdrop-filter:blur(20px)}
+.nav .menu{height:54px;margin:0 auto;padding:0 20px;gap:clamp(10px,1.55vw,26px);font-size:15px;font-weight:400}
+.nav .menu>li>a{color:#303036;margin:0;font-size:15px;font-weight:400;opacity:.84;white-space:nowrap}
+.nav .menu>li>a:hover,.nav .menu>li>a[aria-current="page"]{color:#8a1538;opacity:1}
+.nav .sub{z-index:91}.nav .sub a{color:#303036;margin:0;font-size:14px}
+.nav .burger{right:18px;top:9px;color:#8a1538}
+@media(max-width:1150px){.nav .burger{display:block}.nav .menu{display:none;position:absolute;top:54px;left:0;right:0;height:auto;padding:12px 24px;gap:0;align-items:flex-start;flex-direction:column;background:#fff;box-shadow:0 15px 25px rgba(0,0,0,.08);max-height:75vh;overflow-y:auto}.nav .menu.show{display:flex}.nav .menu>li{width:100%;padding:9px 0}.nav .sub{position:static;box-shadow:none;padding-left:12px}.nav .has-sub:hover .sub{display:none}.nav .has-sub.open .sub{display:block}}
 @media(max-width:700px){.profile-page{padding:0 18px;margin-top:30px}.profile-details{grid-template-columns:1fr}.profile-card{padding:22px}.profile-page h1{font-size:30px}}
 </style><style>
 .nav .menu > li > a.cart-icon-link{font-size:21px;display:inline-flex;align-items:center;line-height:1;opacity:1}
@@ -90,12 +97,21 @@ function profileValue($v) { return ($v===null || $v==='') ? 'Chưa cập nhật'
   </div><div class="profile-actions">
     <?php if ($isCustomer): ?><a class="profile-button" href="capnhathoso.php">Cập nhật hồ sơ</a><?php endif; ?>
     <?php if ($isCustomer): ?>
-    <a class="profile-button secondary" href="lichcuatoi.php">Lịch của tôi</a>
+    <a class="profile-button secondary" href="lichcuatoi.php">Giỏ hàng / Lịch của tôi</a>
     <a class="profile-button secondary" href="hoadoncuatoi.php">Hóa đơn của tôi</a>
+    <a class="profile-button secondary" href="donhangcuatoi.php">Đơn mua hàng</a>
     <?php else: ?>
     <a class="profile-button secondary" href="bangdieukhien.php">Bảng điều khiển nhân viên</a>
     <?php endif; ?>
   </div></section>
 </main>
-<script src="../assets/js/main.js"></script>
+<script>
+(function(){
+  const burger=document.querySelector('.nav .burger'),menu=document.querySelector('.nav .menu');
+  burger?.addEventListener('click',function(){const o=menu.classList.toggle('show');burger.setAttribute('aria-expanded',String(o));});
+  document.querySelectorAll('.nav .has-sub > a').forEach(a=>a.addEventListener('click',e=>{
+    if(window.innerWidth<=1150){e.preventDefault();a.closest('.has-sub').classList.toggle('open');}
+  }));
+})();
+</script>
 </body></html>

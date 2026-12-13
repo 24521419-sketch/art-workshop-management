@@ -12,13 +12,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $gender = trim((string)($_POST['gender'] ?? ''));
     $address = trim((string)($_POST['address'] ?? ''));
     if ($name === '' || mb_strlen($name) > 100 || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email)>150) {
-        $error = 'Vui long nhap ho ten va email hop le.';
+        $error = 'Vui lòng nhập họ tên và email hợp lệ.';
     } elseif (strlen($pass) < 8 || $pass !== $pass2) {
-        $error = 'Mat khau phai co tu 8 ky tu va 2 lan nhap giong nhau.';
+        $error = 'Mật khẩu phải có từ 8 ký tự và 2 lần nhập giống nhau.';
     } elseif (strlen($phone) > 15 || strlen($address)>255 || !in_array($gender,['','NAM','NU','KHAC'],true)) {
-        $error = 'So dien thoai, dia chi hoac gioi tinh khong hop le.';
+        $error = 'Số điện thoại, địa chỉ hoặc giới tính không hợp lệ.';
     } elseif ($birth !== '' && (!DateTimeImmutable::createFromFormat('!Y-m-d', $birth) || DateTimeImmutable::createFromFormat('!Y-m-d', $birth)->format('Y-m-d') !== $birth || $birth > date('Y-m-d'))) {
-        $error = 'Ngay sinh khong hop le.';
+        $error = 'Ngày sinh không hợp lệ.';
     } else {
         try {
             $stmt = $pdo->prepare('CALL SP_DANG_KY_KHACH_HANG(?,?,?,?,?,?,?,@new_ma_kh)');
@@ -39,16 +39,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             header('Location: workshop.php?welcome=1'); exit;
         } catch (PDOException $e) {
             error_log('Register SQL error: ' . $e->getMessage());
-            $error = $e->getCode() === '23000' ? 'Email da duoc su dung.' : 'Khong dang ky duoc. Kiem tra Stored Procedure va du lieu.';
+            $error = $e->getCode() === '23000' ? 'Email này đã được sử dụng.' : 'Không đăng ký được. Vui lòng kiểm tra dữ liệu và thử lại.';
         } catch (Throwable $e) {
             error_log('Register error: ' . $e->getMessage());
-            $error = 'Khong dang ky duoc.';
+            $error = 'Không đăng ký được. Vui lòng thử lại.';
         }
     }
 }
 ?>
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Đăng ký khách hàng</title><link rel="stylesheet" href="style.css"></head><body>
-<nav><a href="../index.php">Trang chủ</a><a href="workshop.php">Workshop</a><a href="lichcuatoi.php">Lịch của tôi</a></nav>
+<nav><a href="../index.php">← Trang chủ</a><a href="workshop.php">Đặt lịch</a><a href="cuahang.php">Cửa hàng</a><a href="login.php">Đăng nhập</a></nav>
 <main><section class="panel"><h1>Đăng ký khách hàng</h1><p>Đăng ký sẽ gọi <code>SP_DANG_KY_KHACH_HANG</code> trong MariaDB.</p>
 <?php if ($error): ?><p class="error"><?= h($error) ?></p><?php endif; ?>
 <form action="dangky.php" method="post"><input type="hidden" name="csrf" value="<?= h(token()) ?>">

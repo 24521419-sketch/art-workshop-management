@@ -46,15 +46,17 @@ ul {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 30px;
+  gap: clamp(10px, 1.4vw, 24px);
+  padding: 0 16px;
   height: 44px;
-  font-size: 12px;
+  font-size: 14px;
 }
 .menu > li {
   position: relative;
 }
 .menu > li > a {
   opacity: 0.8;
+  white-space: nowrap;
 }
 .menu > li > a:hover {
   opacity: 1;
@@ -363,11 +365,8 @@ a.c:hover {
   padding: 10px;
   cursor: pointer;
 }
-/* mobile */
-@media (max-width: 800px) {
-  .wrap {
-    padding: 0 18px;
-  }
+/* mobile / tablet nav */
+@media (max-width: 1150px) {
   .burger {
     display: block;
   }
@@ -381,15 +380,19 @@ a.c:hover {
     align-items: flex-start;
     gap: 0;
     height: auto;
+    max-height: 80vh;
+    overflow-y: auto;
     background: #fff;
     padding: 8px 22px 16px;
     font-size: 16px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.1);
   }
   .menu.show {
     display: flex;
   }
   .menu li {
     padding: 8px 0;
+    width: 100%;
   }
   .logo {
     display: none;
@@ -404,6 +407,11 @@ a.c:hover {
   }
   .has-sub.open .sub {
     display: block;
+  }
+}
+@media (max-width: 800px) {
+  .wrap {
+    padding: 0 18px;
   }
   .hero {
     grid-template-columns: 1fr;
@@ -457,7 +465,7 @@ a.c:hover {
 nav a,
 .navbar a,
 .menu a {
-  font-size: 16px;
+  font-size: 14.5px;
   font-weight: 400;
 }
 

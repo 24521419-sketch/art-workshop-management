@@ -1,6 +1,7 @@
 -- file này chỉ chứa các câu lệnh tạo bảng CREATE TABLE, khóa chính/ngoại, constraint, view.
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
+SET FOREIGN_KEY_CHECKS = 0;
 START TRANSACTION;
 SET time_zone = "+00:00";
 
@@ -569,4 +570,5 @@ FROM ((`nguyenlieu` `nl`
 LEFT JOIN (SELECT `ct`.`MaNL` AS `MaNL`, sum(`ct`.`SoLuong`) AS `TongNhap` FROM (`ct_phieu_nhap` `ct` JOIN `phieu_nhap` `pn` ON (`pn`.`MaPhieuNhap` = `ct`.`MaPhieuNhap`)) WHERE `pn`.`TrangThai` = 'DA_GHI_SO' GROUP BY `ct`.`MaNL`) `nhap` ON (`nhap`.`MaNL` = `nl`.`MaNL`))
 LEFT JOIN (SELECT `ct`.`MaNL` AS `MaNL`, sum(`ct`.`SoLuong`) AS `TongXuat` FROM (`ct_phieu_xuat` `ct` JOIN `phieu_xuat` `px` ON (`px`.`MaPhieuXuat` = `ct`.`MaPhieuXuat`)) WHERE `px`.`TrangThai` = 'DA_GHI_SO' GROUP BY `ct`.`MaNL`) `xuat` ON (`xuat`.`MaNL` = `nl`.`MaNL`));
 
+SET FOREIGN_KEY_CHECKS = 1;
 COMMIT;

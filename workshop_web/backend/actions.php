@@ -1,4 +1,3 @@
-
 <?php
 require_once __DIR__ . '/auth.php';
 
@@ -388,10 +387,10 @@ try {
     // Chuyển hướng sau POST để tránh gửi lại khi F5
     if (in_array($a, ['huylich', 'laphoadon', 'thanhtoan'], true)) {
         $_SESSION['flash_success'] = $a === 'huylich'
-            ? 'Huy luot dat thanh cong.'
+            ? 'Hủy lượt đặt thành công. Số chỗ trống đã được hoàn trả lại hệ thống.'
             : ($a === 'laphoadon'
-                ? 'Lap hoa don thanh cong. MaHD: ' . (int)$out
-                : 'Ghi nhan tien thanh cong. Ma giao dich: ' . (int)$out);
+                ? 'Lập hóa đơn thành công. MaHD: ' . (int)$out
+                : 'Ghi nhận thanh toán thành công. Mã giao dịch: ' . (int)$out);
         header('Location: ' . ($a === 'huylich' ? 'lichcuatoi.php' : 'quanly_nghiepvu.php'));
         exit;
     }
@@ -432,10 +431,10 @@ try {
         if ($a === 'capnhatsanpham') {$_SESSION['flash_error'] = 'Không thể cập nhật thành phẩm; kiểm tra trạng thái hiện tại.';header('Location: quanly_kygui.php',true,303);exit;}
         if ($a === 'thanhtoankygui') {$_SESSION['flash_error'] = 'Không ghi nhận được tiền ký gửi; kiểm tra hóa đơn và thời hạn.';header('Location: thanhtoankygui.php',true,303);exit;}
         $_SESSION['flash_error'] = $a === 'huylich'
-            ? 'Khong huy duoc. Luot dat da lap hoa don, da huy, hoac khong thuoc tai khoan.'
+            ? 'Không thể hủy lượt đặt (đơn đã thanh toán cần hoàn tiền riêng, đã hủy trước đó hoặc không thuộc tài khoản của bạn).'
             : ($a === 'laphoadon'
-                ? 'Khong lap duoc hoa don. Kiem tra ma dat lich, han giu cho va hoa don trung.'
-                : 'Khong ghi nhan duoc tien. Kiem tra MaHD, trang thai, han giu cho, so tien va ma yeu cau.');
+                ? 'Không lập được hóa đơn. Kiểm tra mã đặt lịch, hạn giữ chỗ và hóa đơn trùng.'
+                : 'Không ghi nhận được tiền. Kiểm tra MaHD, trạng thái, hạn giữ chỗ, số tiền và mã yêu cầu.');
         header('Location: ' . ($a === 'huylich' ? 'lichcuatoi.php' : 'quanly_nghiepvu.php'));
         exit;
     }
