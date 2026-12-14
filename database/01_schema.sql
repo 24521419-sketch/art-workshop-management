@@ -177,7 +177,7 @@ CREATE TABLE `khachhang` (
 DROP TABLE IF EXISTS `kygui`;
 CREATE TABLE `kygui` (
   `MaKyGui` bigint(20) UNSIGNED NOT NULL,
-  `MaSPK` bigint(20) UNSIGNED NOT NULL,
+  `MaSPK` bigint(20) UNSIGNED  NULL,
   `MaNV` bigint(20) UNSIGNED DEFAULT NULL,
   `NgayYeuCau` datetime NOT NULL DEFAULT current_timestamp(),
   `KenhTiepNhan` enum('WEBSITE','TAI_QUAY') NOT NULL,
