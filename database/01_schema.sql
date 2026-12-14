@@ -172,6 +172,8 @@ CREATE TABLE `khachhang` (
   `DiaChi` varchar(255) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+
+-- thông tin các sản phẩm được ký gửi tại cửa hàng lưu ở bảng kygui
 DROP TABLE IF EXISTS `kygui`;
 CREATE TABLE `kygui` (
   `MaKyGui` bigint(20) UNSIGNED NOT NULL,
@@ -179,6 +181,7 @@ CREATE TABLE `kygui` (
   `MaNV` bigint(20) UNSIGNED DEFAULT NULL,
   `NgayYeuCau` datetime NOT NULL DEFAULT current_timestamp(),
   `KenhTiepNhan` enum('WEBSITE','TAI_QUAY') NOT NULL,
+  `ThongTin` text DEFAULT NULL,
   `GiaDeXuat` decimal(15,0) DEFAULT NULL,
   `GiaBanCongKhai` decimal(15,0) DEFAULT NULL,
   `TyLeHoaHong` decimal(5,2) NOT NULL DEFAULT 10.00,
@@ -190,6 +193,7 @@ CREATE TABLE `kygui` (
   `NgayBan` datetime DEFAULT NULL,
   `GhiChu` varchar(1000) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 
 DROP TABLE IF EXISTS `lichsu_sanpham`;
 CREATE TABLE `lichsu_sanpham` (
