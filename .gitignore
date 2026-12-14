@@ -147,3 +147,6 @@ vite.config.ts.timestamp-*
 
 # Turbo Repo
 .turbo
+
+# Cau hinh ngan hang local
+workshop_web/backend/payment-settings.php

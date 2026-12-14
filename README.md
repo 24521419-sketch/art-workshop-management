@@ -182,3 +182,13 @@ Ngoài ra, dự án còn có các thủ tục phục vụ cập nhật thông ti
 Dự án phục vụ mục đích học tập và thực hành quản lý cơ sở dữ liệu, phát triển website và tích hợp hệ thống.
 
 Các chức năng ghi nhận thanh toán hiện sử dụng nghiệp vụ xác nhận tiền đã thu; không phải cổng thanh toán trực tuyến thực tế.
+
+## Thanh toán QR + cổng giả lập đối soát (demo localhost)
+
+Luồng: **Đặt mua** → trang `thanhtoan_qr.php` (ảnh SP, tổng tiền, mã VietQR, đếm ngược 15 phút) → hệ thống tự đối soát → hiện hóa đơn `hoadon_in.php` (có nút **Tải PDF**).
+
+- Chạy `database/04_payment_gateway_sim.sql` một lần (hoặc để trang tự tạo bảng `giaodich_nganhang`).
+- Copy `workshop_web/backend/payment-settings.example.php` thành `payment-settings.php` rồi điền ngân hàng thật (`bank_bin`, `account_number`, `account_name`). File này đã được `.gitignore`.
+- Demo: mở `cong_gia_lap.php?mahd=<số HD>` (nút có sẵn trên trang thanh toán), nhập số tiền + nội dung `ATELIER HD<số>` rồi bấm Chuyển tiền. Đúng số tiền → thanh toán thành công; sai số tiền → bị từ chối và hiện cảnh báo.
+- Test webhook: `POST webhook_ngan_hang.php` với header `Authorization: Apikey <webhook_key>` và JSON `{"id":"FT1","transferAmount":180000,"content":"ATELIER HD20"}`.
+- Tắt cổng giả lập khi không demo: đặt `'sim_enabled' => false`.

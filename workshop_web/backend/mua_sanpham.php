@@ -11,8 +11,8 @@ try {
   $st->execute([(int)$buyer['MaKH'],$maKyGui]);$st->closeCursor();
   $maHD=(int)$pdo->query('SELECT @new_invoice')->fetchColumn();
   if($maHD<1)throw new RuntimeException('Không nhận được mã hóa đơn.');
-  // Không thông báo đã thanh toán: nhân viên vẫn cần xác minh tiền.
-  header('Location: mua_thanhcong.php?mahd='.$maHD,true,303);exit;
+  // Chuyển sang trang thanh toán QR: chỉ đánh dấu đã thanh toán khi cổng đối soát xác nhận số tiền khớp.
+  header('Location: thanhtoan_qr.php?mahd='.$maHD,true,303);exit;
 } catch(Throwable $e) {
   error_log('mua_sanpham: '.$e->getMessage());
   http_response_code(409);
