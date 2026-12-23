@@ -50,12 +50,10 @@ h1{margin:0 0 4px;font-size:1.5rem}.top{display:flex;justify-content:space-betwe
 table{border-collapse:collapse;width:100%;margin:14px 0}th,td{padding:8px;border-bottom:1px solid #ddd;text-align:left}th{background:#f3f6f5}
 .num{text-align:right}.tot td{font-weight:bold;border-top:2px solid #333}.stamp{display:inline-block;padding:4px 12px;border:2px solid;border-radius:6px;font-weight:bold}
 .ok{color:#1b7a3d}.no{color:#b3261e}.muted{color:#666;font-size:.9rem}.tools{max-width:780px;margin:12px auto;padding:0 8px}
-.paidbanner{margin-top:10px;padding:10px 14px;border-radius:8px;background:#e6f4e9;color:#1b7a3d;font-weight:bold}#btnPdf{background:#8a1538;color:#fff;border:0;border-radius:6px;padding:6px 12px;cursor:pointer}
 @media print{body{background:#fff}.paper{box-shadow:none;margin:0;max-width:none}.tools{display:none}}
 </style></head><body>
-<div class="tools"><a href="<?= $laNhanVien ? 'quanly_nghiepvu.php' : 'hoadoncuatoi.php' ?>">← Quay lại</a> · <button type="button" id="btnPdf" <?= $hd['TrangThaiThanhToan'] === 'DA_THANH_TOAN' ? '' : 'title="Hóa đơn chưa thanh toán"' ?>>⬇ Tải PDF</button> <button type="button" onclick="window.print()">In hóa đơn</button>
-<?php if (isset($_GET['paid']) && $hd['TrangThaiThanhToan'] === 'DA_THANH_TOAN'): ?><div class="paidbanner">✅ Thanh toán thành công! Hệ thống đã đối soát số tiền khớp với hóa đơn.</div><?php endif; ?></div>
-<div class="paper" id="invoicePaper">
+<div class="tools"><a href="<?= $laNhanVien ? 'quanly_nghiepvu.php' : 'hoadoncuatoi.php' ?>">← Quay lại</a> · <button type="button" onclick="window.print()">In hóa đơn</button></div>
+<div class="paper">
   <div class="top">
     <div><h1><?= h($cuaHang['TenCH'] ?? 'Art Workshop') ?></h1>
       <div class="muted"><?= h($cuaHang['DiaChi'] ?? '') ?><br>
@@ -89,20 +87,4 @@ table{border-collapse:collapse;width:100%;margin:14px 0}th,td{padding:8px;border
   <?php endforeach; ?></tbody></table>
   <?php endif; ?>
   <p class="muted">Hóa đơn được tạo tự động từ hệ thống. Cảm ơn bạn đã sử dụng dịch vụ.</p>
-</div>
-<script src="../assets/js/vendor/html2pdf.bundle.min.js"></script>
-<script>
-document.getElementById('btnPdf').addEventListener('click', function () {
-  var el = document.getElementById('invoicePaper');
-  if (typeof html2pdf === 'undefined') { window.print(); return; } // du phong: In -> Luu thanh PDF
-  var btn = this; btn.disabled = true; btn.textContent = 'Đang tạo PDF…';
-  html2pdf().set({
-    margin: 10,
-    filename: 'HoaDon_HD<?= str_pad((string)(int)$hd['MaHD'], 6, '0', STR_PAD_LEFT) ?>.pdf',
-    image: { type: 'jpeg', quality: 0.98 },
-    html2canvas: { scale: 2, useCORS: true, onclone: function (d) { var p = d.getElementById('invoicePaper'); p.style.boxShadow = 'none'; p.style.margin = '0'; } },
-    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-  }).from(el).save().then(function () { btn.disabled = false; btn.textContent = '⬇ Tải PDF'; })
-    .catch(function () { btn.disabled = false; btn.textContent = '⬇ Tải PDF'; alert('Không tạo được PDF, hãy dùng nút In hóa đơn → Lưu thành PDF.'); });
-});
-</script></body></html>
+</div></body></html>

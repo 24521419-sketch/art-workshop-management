@@ -69,11 +69,11 @@ kg_header('Thanh toán chuyển khoản – hóa đơn HD'.$maHD,$u);
 <p>Đã gửi mã giao dịch: <strong><?=h($req['MaThamChieu'])?></strong>. Trạng thái: <strong><?=h($req['TrangThai'])?></strong>.</p>
 <?php else: ?>
 <form action="gui_chuyenkhoan.php" method="post">
-<input type="hidden" name="csrf" value="<?=h(token())?>">
-<input type="hidden" name="mahd" value="<?= (int)$maHD ?>">
-<label>Mã giao dịch ngân hàng / mã tham chiếu <input name="mathamchieu" maxlength="100" required></label>
-<label>Ghi chú (không bắt buộc) <input name="noidung" maxlength="255" placeholder="Tên người chuyển, ngân hàng gửi..."></label>
-<button type="submit">Tôi đã chuyển khoản – gửi thông tin đối soát</button>
+  <input type="hidden" name="csrf" value="<?=h(token())?>">
+  <input type="hidden" name="mahd" value="<?= (int)$maHD ?>">
+  <input type="hidden" name="mathamchieu" value="ATELIER HD<?= (int)$maHD ?>">
+  <input type="hidden" name="noidung" value="Khách báo đã chuyển khoản qua QR">
+  <button type="submit">Tôi đã chuyển khoản – báo cho nhân viên</button>
 </form>
 <?php endif; ?>
 <?php else: ?>
