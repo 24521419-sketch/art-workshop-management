@@ -136,28 +136,6 @@ $(function () {
       );
     }, 300);
   }
-
-  $("#chat-open").on("click", function () {
-    $("#chat").prop("hidden", function (i, v) {
-      return !v;
-    });
-    if (!$("#chat").prop("hidden")) loadHistory(false);
-  });
-  $("#chat-x").on("click", function () {
-    $("#chat").prop("hidden", true);
-  });
-  $(".chat-q button").on("click", function () {
-    ask($(this).text());
-  });
-  $("#chat-form").on("submit", function (e) {
-    e.preventDefault();
-    var q = $.trim($("#chat-in").val());
-    if (q) {
-      ask(q);
-      $("#chat-in").val("");
-    }
-  });
-
   $("#chat-human").on("click", async function () {
     var $btn = $(this).prop("disabled", true);
     try {
@@ -179,6 +157,37 @@ $(function () {
       $btn.prop("disabled", false);
     }
   });
+
+  // Tự động mở chatbox chế độ nhân viên & gửi sẵn tin nhắn "Mã HD..."
+  var params = new URLSearchParams(window.location.search);
+  if (params.get("open_chat") === "staff") {
+    var failedMaHD = params.get("mahd");
+    $("#chat").prop("hidden", false);
+
+    (async function () {
+      try {
+        await loadHistory(false);
+        var res = await apiPost({ action: "handoff" });
+        if (res && res.ok) {
+          humanMode = true;
+          startPolling();
+          await loadHistory(true);
+          if (failedMaHD) {
+            var autoMsg = "Mã HD" + failedMaHD;
+            say("me", autoMsg);
+            await apiPost({ action: "send", noidung: autoMsg });
+            await loadHistory(true);
+          }
+        }
+      } catch (e) {
+        say("bot", "Không kết nối được máy chủ.");
+      }
+    })();
+
+    if (window.history && window.history.replaceState) {
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+  }
 });
 
 // Mở chatbot từ link "Kết nối với chuyên gia"

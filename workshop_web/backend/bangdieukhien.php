@@ -75,17 +75,22 @@ $links = $isCustomer ? $customerLinks : $staffLinks;
 <?php if ($isCustomer): ?>
 <li><a href="lichcuatoi.php">Lịch của tôi</a></li>
 <li><a href="hoadoncuatoi.php">Hóa đơn</a></li>
-<?php else: ?>
-<li><a href="bangdieukhien.php" aria-current="page">Quản lý</a></li>
-<?php endif; ?>
+
 <li><a href="workshop.php">Đặt lịch</a></li>
 <li><a href="cuahang.php">Cửa hàng sản phẩm</a></li>
+<?php else: ?>
+<li><a href="bangdieukhien.php">Quản lý</a></li>
+<?php endif; ?>
 <li><a href="../index.php#lien-he">Hỗ trợ / Liên hệ</a></li>
 <li class="has-sub"><a href="hosocuatoi.php">Hồ sơ của tôi</a>
 <ul class="sub">
 <li><a href="hosocuatoi.php">Thông tin cá nhân</a></li>
-<?php if ($isCustomer): ?><li><a href="lichcuatoi.php">Lịch đã đặt</a></li><li><a href="hoadoncuatoi.php">Hóa đơn của tôi</a></li>
-<?php else: ?><li><a href="bangdieukhien.php">Bảng điều khiển nhân viên</a></li><?php endif; ?>
+<?php if ($isCustomer): ?>
+<li><a href="lichcuatoi.php">Lịch đã đặt</a></li>
+<li><a href="hoadoncuatoi.php">Hóa đơn của tôi</a></li>
+<?php else: ?>
+<li><a href="bangdieukhien.php">Bảng điều khiển</a></li>
+<?php endif; ?>
 <li><form method="post" action="logout.php"><input type="hidden" name="csrf" value="<?= h(token()) ?>"><button class="dashboard-logout-menu" type="submit">Đăng xuất</button></form></li>
 </ul></li>
 </ul><button class="burger" type="button" aria-label="Mở menu">☰</button>

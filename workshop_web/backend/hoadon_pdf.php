@@ -1,6 +1,5 @@
 <?php
-// Hoa don mau de xem va in: hoadon_in.php?mahd=123
-// Khach chi xem duoc hoa don cua chinh minh; nhan vien xem duoc moi hoa don.
+// Hoa don xem va tai PDF: hoadon_in.php?mahd=123
 require_once __DIR__ . '/auth.php';
 $u = current_actor();
 $laNhanVien = in_array($u['VaiTro'], ['NHAN_VIEN', 'ADMIN'], true);
@@ -17,7 +16,6 @@ $st = $pdo->prepare(
       WHERE hd.MaHD = ?");
 $st->execute([$maHD]);
 $hd = $st->fetch();
-// Hoa don cua nguoi khac: tra 404 de khong lo su ton tai cua ma hoa don
 if (!$hd || (!$laNhanVien && (int)$hd['MaKH'] !== (int)$u['MaKH'])) {
     http_response_code(404); exit('Khong tim thay hoa don');
 }
@@ -39,27 +37,37 @@ $cuaHang = $pdo->query('SELECT TenCH, DiaChi, SDT, Email FROM cuahang ORDER BY M
 
 function vnd($n): string { return number_format((float)$n, 0, ',', '.') . 'đ'; }
 $nhanTT = ['CHUA_THANH_TOAN' => 'Chưa thanh toán', 'DA_THANH_TOAN' => 'Đã thanh toán', 'DA_HOAN_TIEN' => 'Đã hoàn tiền'];
+$maHDStr = 'HD' . str_pad((string)(int)$hd['MaHD'], 6, '0', STR_PAD_LEFT);
 ?>
 <!doctype html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hóa đơn HD<?= (int)$hd['MaHD'] ?></title>
+<title>Hóa đơn <?= h($maHDStr) ?></title>
 <style>
 body{font-family:Arial,Helvetica,sans-serif;color:#222;margin:0;background:#f2f2f2}
 .paper{max-width:780px;margin:20px auto;background:#fff;padding:32px 36px;box-shadow:0 1px 6px rgba(0,0,0,.15)}
 h1{margin:0 0 4px;font-size:1.5rem}.top{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 table{border-collapse:collapse;width:100%;margin:14px 0}th,td{padding:8px;border-bottom:1px solid #ddd;text-align:left}th{background:#f3f6f5}
 .num{text-align:right}.tot td{font-weight:bold;border-top:2px solid #333}.stamp{display:inline-block;padding:4px 12px;border:2px solid;border-radius:6px;font-weight:bold}
-.ok{color:#1b7a3d}.no{color:#b3261e}.muted{color:#666;font-size:.9rem}.tools{max-width:780px;margin:12px auto;padding:0 8px}
-@media print{body{background:#fff}.paper{box-shadow:none;margin:0;max-width:none}.tools{display:none}}
-</style></head><body>
-<div class="tools"><a href="<?= $laNhanVien ? 'quanly_nghiepvu.php' : 'hoadoncuatoi.php' ?>">← Quay lại</a> · <button type="button" onclick="window.print()">In hóa đơn</button></div>
-<div class="paper">
+.ok{color:#1b7a3d}.no{color:#b3261e}.muted{color:#666;font-size:.9rem}
+.tools{max-width:780px;margin:14px auto;padding:0 8px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.tools a{color:#8a1538;text-decoration:none;font-weight:600}
+.btn-pdf{background:#8a1538;color:#fff;border:0;border-radius:999px;padding:9px 18px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.btn-pdf:hover{opacity:.92}
+.btn-pdf:disabled{opacity:.65;cursor:wait}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head><body>
+<div class="tools">
+  <a href="<?= $laNhanVien ? 'quanly_nghiepvu.php' : 'hoadoncuatoi.php' ?>">← Quay lại</a>
+  <button type="button" class="btn-pdf" id="btn-download-pdf">Tải hóa đơn PDF</button>
+</div>
+<div class="paper" id="invoice-paper">
   <div class="top">
     <div><h1><?= h($cuaHang['TenCH'] ?? 'Art Workshop') ?></h1>
       <div class="muted"><?= h($cuaHang['DiaChi'] ?? '') ?><br>
       <?= h($cuaHang['SDT'] ?? '') ?><?= !empty($cuaHang['Email']) ? ' · ' . h($cuaHang['Email']) : '' ?></div></div>
     <div style="text-align:right"><h1>HÓA ĐƠN</h1>
-      Số: <strong>HD<?= str_pad((string)(int)$hd['MaHD'], 6, '0', STR_PAD_LEFT) ?></strong><br>
+      Số: <strong><?= h($maHDStr) ?></strong><br>
       Ngày lập: <?= h(date('d/m/Y H:i', strtotime($hd['NgayLap']))) ?><br>
       <?php if ($hd['HanThanhToan'] && $hd['TrangThaiThanhToan'] === 'CHUA_THANH_TOAN'): ?>Hạn thanh toán: <?= h(date('d/m/Y H:i', strtotime($hd['HanThanhToan']))) ?><?php endif; ?></div>
   </div>
@@ -87,4 +95,24 @@ table{border-collapse:collapse;width:100%;margin:14px 0}th,td{padding:8px;border
   <?php endforeach; ?></tbody></table>
   <?php endif; ?>
   <p class="muted">Hóa đơn được tạo tự động từ hệ thống. Cảm ơn bạn đã sử dụng dịch vụ.</p>
-</div></body></html>
+</div>
+
+<script>
+document.getElementById('btn-download-pdf').addEventListener('click', function () {
+  const btn = this;
+  const el = document.getElementById('invoice-paper');
+  btn.disabled = true;
+  btn.textContent = 'Đang tạo PDF...';
+  html2pdf().set({
+    margin: [10, 10, 10, 10],
+    filename: 'HoaDon_<?= h($maHDStr) ?>.pdf',
+    image: { type: 'jpeg', quality: 0.98 },
+    html2canvas: { scale: 2, useCORS: true },
+    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+  }).from(el).save().finally(function () {
+    btn.disabled = false;
+    btn.textContent = 'Tải hóa đơn PDF';
+  });
+});
+</script>
+</body></html>
