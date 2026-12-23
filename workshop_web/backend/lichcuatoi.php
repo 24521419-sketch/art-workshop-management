@@ -83,15 +83,15 @@ $me->execute([(int)$_SESSION['MaTK']]);$name=$me->fetchColumn() ?: 'Khách hàng
  </ul><button type="button" class="burger" aria-label="Mở menu" aria-controls="main-menu" aria-expanded="false">☰</button>
 </nav>
 <main class="cart-page">
- <header class="cart-head"><a href="workshop.php" class="cart-back">← Tiếp tục khám phá workshop</a>
+
   <h1><span aria-hidden="true">🛒</span> Giỏ hàng</h1>
-  <p>Xem các workshop đã đặt, trạng thái thanh toán và lịch sử hủy. Lượt mới nhất ở trên cùng.</p>
+  
  </header>
  <?php foreach(['flash_success'=>'cart-success','flash_error'=>'cart-error'] as $key=>$class): if(isset($_SESSION[$key])): ?>
   <p class="cart-message <?= h($class) ?>"><?= h($_SESSION[$key]) ?></p>
  <?php unset($_SESSION[$key]); endif; endforeach; ?>
  <?php if(isset($_GET['created'])): ?><p class="cart-message cart-success">Đã tạo lượt đặt #<?= (int)$_GET['created'] ?>. Vui lòng thanh toán trước hạn để giữ chỗ.</p><?php endif; ?>
- <p class="cart-products-link">Đã mua sản phẩm ký gửi? <a href="donhangcuatoi.php">Xem đơn hàng sản phẩm →</a></p>
+
  <div class="cart-tabs" role="tablist" aria-label="Lọc lịch đặt theo trạng thái">
   <button type="button" role="tab" data-view="all" class="active" aria-selected="true">Tất cả <span><?= count($rows) ?></span></button>
   <button type="button" role="tab" data-view="pending" aria-selected="false">Chờ thanh toán <span><?= $counts['pending'] ?></span></button>

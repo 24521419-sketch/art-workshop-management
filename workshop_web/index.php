@@ -99,6 +99,54 @@ foreach ($ws as &$w) { if (empty($w['HinhAnh'])) $w['HinhAnh'] = auto_img($w['Te
 $gio = substr($shop['GioMoCua'],0,5).' – '.substr($shop['GioDongCua'],0,5);
 $col = ['#f7c3d6','#b3d0ea','#c6b5ea','#ffeea5','#f7c6b2','#c5e6c9'];
 $v = @filemtime(__DIR__.'/assets/css/style.css');
+
+// Lấy lịch nhắc hẹn cho mini calendar (nếu là khách hàng đã đăng nhập)
+$calEvents = [];
+if ($loggedIn && $actorRole === 'KHACH_HANG' && !empty($_SESSION['MaKH']) && $pdo instanceof PDO) {
+    $maKH = (int)$_SESSION['MaKH'];
+    try {
+        // 1. Lịch workshop đã đặt (chưa hủy)
+        $stWs = $pdo->prepare("
+            SELECT l.NgayToChuc, l.GioBatDau, w.TenWS, d.TrangThai
+            FROM dat_lich d
+            JOIN lich_workshop l ON l.MaLich = d.MaLich
+            JOIN workshop w ON w.MaWS = l.MaWS
+            WHERE d.MaKH = ? AND d.TrangThai IN ('DA_XAC_NHAN', 'CHO_THANH_TOAN', 'HOAN_THANH')
+            ORDER BY l.NgayToChuc, l.GioBatDau
+        ");
+        $stWs->execute([$maKH]);
+        foreach ($stWs->fetchAll(PDO::FETCH_ASSOC) as $row) {
+            $ngay = $row['NgayToChuc'];
+            $gio = substr((string)$row['GioBatDau'], 0, 5);
+            $calEvents[$ngay][] = [
+                'type' => 'workshop',
+                'title' => 'Workshop: ' . $row['TenWS'],
+                'sub' => 'Bắt đầu lúc ' . $gio,
+                'url' => 'backend/lichcuatoi.php'
+            ];
+        }
+
+        // 2. Ngày dự kiến nhận thành phẩm hoàn thiện
+        $stSp = $pdo->prepare("
+            SELECT s.TenSP, s.NgayHenNhan
+            FROM sanpham_khach s
+            JOIN dat_lich d ON d.MaDatLich = s.MaDatLich
+            WHERE d.MaKH = ? AND s.NgayHenNhan IS NOT NULL AND s.NgayBanGiao IS NULL
+            ORDER BY s.NgayHenNhan
+        ");
+        $stSp->execute([$maKH]);
+        foreach ($stSp->fetchAll(PDO::FETCH_ASSOC) as $row) {
+            $ngay = $row['NgayHenNhan'];
+            $calEvents[$ngay][] = [
+                'type' => 'pickup',
+                'title' => 'Nhận thành phẩm: ' . $row['TenSP'],
+                'sub' => 'Ngày dự kiến đến lấy hàng',
+                'url' => 'backend/thanhpham_cuatoi.php?tab=chohoanthien'
+            ];
+        }
+    } catch (Exception $ex) {}
+}
+
 ?>
 <!DOCTYPE html>
 <html lang="vi"><head>
@@ -153,6 +201,8 @@ $v = @filemtime(__DIR__.'/assets/css/style.css');
 </ul><button class="burger">☰</button></nav>
 
 <main class="wrap">
+
+
 <header class="hero">
   <h1>Workshop</h1>
   <div class="mark">✿</div>
@@ -200,7 +250,34 @@ $v = @filemtime(__DIR__.'/assets/css/style.css');
   </div>
 </section>
 
+</div><!-- /.home-main -->
+
+<aside class="home-side" aria-label="Lịch nhắc hẹn">
+  <div class="mini-cal" id="mini-cal">
+    <div class="mini-cal-title">Lịch</div>
+    <div class="mini-cal-nav">
+      <button type="button" id="cal-prev" aria-label="Tháng trước">◀</button>
+      <div class="mini-cal-month" id="cal-month-label"></div>
+      <button type="button" id="cal-next" aria-label="Tháng sau">▶</button>
+    </div>
+    <div class="mini-cal-grid" id="cal-grid"></div>
+    <div class="mini-cal-events" id="cal-events"></div>
+    <div class="mini-cal-foot">
+      <?php if ($loggedIn && $actorRole === 'KHACH_HANG'): ?>
+        <a href="backend/lichcuatoi.php">Lịch đã đặt</a> ·
+        <a href="backend/thanhpham_cuatoi.php">Sản phẩm của tôi</a>
+      <?php else: ?>
+        <a href="backend/login.php">Đăng nhập để xem lịch nhắc hẹn</a>
+      <?php endif; ?>
+    </div>
+  </div>
+</aside>
 </main>
+
+<aside class="home-side" aria-label="Lịch nhắc hẹn">
+  
+</aside>
+
 
 <footer id="lien-he" class="foot"><div class="wrap">
   <p>Giá hiển thị đã gồm thuế. Hotline: <?= e($shop['SDT']) ?> · <?= e($shop['DiaChi']) ?> · <?= e($gio) ?></p>
@@ -218,4 +295,91 @@ $v = @filemtime(__DIR__.'/assets/css/style.css');
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
 <script>window.SHOP = {gio: <?= json_encode($gio) ?>, sdt: <?= json_encode($shop['SDT']) ?>};</script>
 <script src="assets/js/main.js?v=<?= @filemtime(__DIR__.'/assets/js/main.js') ?>"></script>
+
+<script>
+(function () {
+  const events = <?= json_encode($calEvents, JSON_UNESCAPED_UNICODE) ?>;
+  const grid = document.getElementById('cal-grid');
+  const label = document.getElementById('cal-month-label');
+  const evBox = document.getElementById('cal-events');
+  const prevBtn = document.getElementById('cal-prev');
+  const nextBtn = document.getElementById('cal-next');
+  if (!grid || !label || !evBox) return;
+
+  const now = new Date();
+  let viewY = now.getFullYear();
+  let viewM = now.getMonth();
+  const pad = n => String(n).padStart(2, '0');
+  const todayKey = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  let selectedKey = todayKey;
+
+  function showEvents(key) {
+    const list = events[key] || [];
+    if (!list.length) {
+      evBox.innerHTML = `<p class="mini-cal-empty">Không có lịch hẹn ngày ${key.split('-').reverse().join('/')}.</p>`;
+      return;
+    }
+    evBox.innerHTML = list.map(ev => {
+      const cls = ev.type === 'pickup' ? 'mini-cal-ev-item pickup' : 'mini-cal-ev-item';
+      return `<a class="${cls}" href="${ev.url}"><strong>${ev.title}</strong><small>${ev.sub}</small></a>`;
+    }).join('');
+  }
+
+  function render() {
+    label.innerHTML = `Tháng ${viewM + 1}<span>${viewY}</span>`;
+    const dows = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+    let html = dows.map(d => `<div class="mini-cal-dow">${d}</div>`).join('');
+
+    const firstDay = new Date(viewY, viewM, 1).getDay();
+    const daysInMonth = new Date(viewY, viewM + 1, 0).getDate();
+
+    for (let i = 0; i < firstDay; i++) {
+      html += `<span class="mini-cal-day empty"></span>`;
+    }
+    for (let d = 1; d <= daysInMonth; d++) {
+      const key = `${viewY}-${pad(viewM + 1)}-${pad(d)}`;
+      const list = events[key] || [];
+      const hasWs = list.some(e => e.type === 'workshop');
+      const hasPk = list.some(e => e.type === 'pickup');
+      const cls = [
+        'mini-cal-day',
+        list.length ? 'has-ev' : '',
+        key === todayKey ? 'today' : '',
+        key === selectedKey ? 'selected' : ''
+      ].filter(Boolean).join(' ');
+
+      let dots = '';
+      if (hasWs || hasPk) {
+        dots = `<span class="mini-cal-dots">${hasWs ? '<span class="mini-cal-dot"></span>' : ''}${hasPk ? '<span class="mini-cal-dot pickup"></span>' : ''}</span>`;
+      }
+      html += `<button type="button" class="${cls}" data-date="${key}">${d}${dots}</button>`;
+    }
+    grid.innerHTML = html;
+
+    grid.querySelectorAll('.mini-cal-day[data-date]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedKey = btn.dataset.date;
+        grid.querySelectorAll('.mini-cal-day').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        showEvents(selectedKey);
+      });
+    });
+    showEvents(selectedKey);
+  }
+
+  prevBtn?.addEventListener('click', () => {
+    viewM--;
+    if (viewM < 0) { viewM = 11; viewY--; }
+    render();
+  });
+  nextBtn?.addEventListener('click', () => {
+    viewM++;
+    if (viewM > 11) { viewM = 0; viewY++; }
+    render();
+  });
+
+  render();
+})();
+</script>
+
 </body></html>

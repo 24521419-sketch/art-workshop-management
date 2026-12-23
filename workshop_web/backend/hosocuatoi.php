@@ -74,7 +74,7 @@ function profileValue($v) { return ($v===null || $v==='') ? 'Chưa cập nhật'
  </ul><button type="button" class="burger" aria-label="Mở menu" aria-controls="main-menu" aria-expanded="false">☰</button>
 </nav>
 <main class="profile-page">
-  <a href="../index.php" class="profile-back">← Trang chủ</a>
+  
   <h1>Hồ sơ của tôi</h1><p class="profile-desc">Thông tin tài khoản và hồ sơ <?= h(mb_strtolower($roleName,'UTF-8')) ?> tại Atelier Workshop.</p>
   <section class="profile-card"><h2>Thông tin cá nhân</h2>
   <div class="profile-details">
