@@ -62,6 +62,17 @@ $ds = $pdo->query(
       WHERE y.TrangThai IN ('CHO_TIEP_NHAN','DANG_XU_LY')
       ORDER BY y.TrangThai = 'CHO_TIEP_NHAN' DESC, y.NgayYeuCau LIMIT 50")->fetchAll();
 
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && ($_GET['action'] ?? '') === 'kiemtra') {
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store');
+    echo json_encode([
+        'ok' => true,
+        'csrf' => token(),
+        'yeu_cau' => $ds
+    ], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
 $xem = filter_input(INPUT_GET, 'ma', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 $tin = [];
 if ($xem) {
@@ -81,9 +92,9 @@ if ($xem) {
 <h1>Yêu cầu hỗ trợ từ chatbox</h1>
 <?php if ($thongBao): ?><p class="ok"><?= h($thongBao) ?></p><?php endif; ?>
 <section class="panel"><table>
-<thead><tr><th>#</th><th>Khách</th><th>Nội dung</th><th>Lúc</th><th>Trạng thái</th><th></th></tr></thead><tbody>
+<thead><tr><th>#</th><th>Khách</th><th>Nội dung</th><th>Lúc</th><th>Trạng thái</th><th></th></tr></thead><tbody id="yeu-cau-list">
 <?php foreach ($ds as $r): ?>
-<tr><td><?= (int)$r['MaYeuCau'] ?></td><td><?= h($r['HoTen'] ?? 'Khách vãng lai') ?></td><td><?= h($r['LyDo'] ?? '') ?></td><td><?= h($r['NgayYeuCau']) ?></td><td><?= h($r['TrangThai']) ?></td>
+<tr data-id="<?= (int)$r['MaYeuCau'] ?>"><td><?= (int)$r['MaYeuCau'] ?></td><td><?= h($r['HoTen'] ?? 'Khách vãng lai') ?></td><td><?= h($r['LyDo'] ?? '') ?></td><td><?= h($r['NgayYeuCau']) ?></td><td><?= h($r['TrangThai']) ?></td>
 <td><a href="?ma=<?= (int)$r['MaYeuCau'] ?>">Xem chat</a>
 <?php if ($r['TrangThai'] === 'CHO_TIEP_NHAN'): ?>
  <form method="post" style="display:inline"><input type="hidden" name="csrf" value="<?= h(token()) ?>"><input type="hidden" name="ma" value="<?= (int)$r['MaYeuCau'] ?>"><input type="hidden" name="act" value="tiepnhan"><button>Tiếp nhận</button></form>
@@ -99,4 +110,131 @@ if ($xem) {
 <form method="post" onsubmit="return confirm('Hoàn tất yêu cầu này?')"><input type="hidden" name="csrf" value="<?= h(token()) ?>"><input type="hidden" name="ma" value="<?= (int)$xem ?>"><input type="hidden" name="act" value="hoantat"><button>Hoàn tất</button></form>
 </section>
 <?php endif; ?>
-</main></body></html>
+</main>
+<script>
+(() => {
+  const tbody = document.getElementById('yeu-cau-list');
+  if (!tbody) return;
+
+  let csrf = <?= json_encode(token()) ?>;
+  let knownIds = new Set(
+    Array.from(tbody.querySelectorAll('tr[data-id]'))
+      .map(row => row.dataset.id)
+  );
+
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = 'Bật thông báo yêu cầu mới';
+  button.style.marginBottom = '12px';
+  document.querySelector('h1').after(button);
+
+  button.addEventListener('click', async () => {
+    if (!('Notification' in window)) {
+      button.textContent = 'Trình duyệt không hỗ trợ thông báo';
+      return;
+    }
+
+    const permission = await Notification.requestPermission();
+    button.textContent = permission === 'granted'
+      ? 'Đã bật thông báo yêu cầu mới'
+      : 'Chưa cấp quyền thông báo';
+  });
+
+  function cell(text) {
+    const td = document.createElement('td');
+    td.textContent = text ?? '';
+    return td;
+  }
+
+  function render(rows) {
+    tbody.replaceChildren();
+
+    if (!rows.length) {
+      const tr = document.createElement('tr');
+      const td = cell('Không có yêu cầu nào đang chờ.');
+      td.colSpan = 6;
+      tr.appendChild(td);
+      tbody.appendChild(tr);
+      return;
+    }
+
+    for (const item of rows) {
+      const tr = document.createElement('tr');
+      tr.dataset.id = item.MaYeuCau;
+
+      tr.append(
+        cell(item.MaYeuCau),
+        cell(item.HoTen || 'Khách vãng lai'),
+        cell(item.LyDo || ''),
+        cell(item.NgayYeuCau),
+        cell(item.TrangThai)
+      );
+
+      const actions = document.createElement('td');
+      const link = document.createElement('a');
+      link.href = '?ma=' + encodeURIComponent(item.MaYeuCau);
+      link.textContent = 'Xem chat';
+      actions.appendChild(link);
+
+      if (item.TrangThai === 'CHO_TIEP_NHAN') {
+        const form = document.createElement('form');
+        form.method = 'post';
+        form.style.display = 'inline';
+
+        for (const [name, value] of Object.entries({
+          csrf,
+          ma: item.MaYeuCau,
+          act: 'tiepnhan'
+        })) {
+          const input = document.createElement('input');
+          input.type = 'hidden';
+          input.name = name;
+          input.value = value;
+          form.appendChild(input);
+        }
+
+        const submit = document.createElement('button');
+        submit.textContent = 'Tiếp nhận';
+        form.appendChild(submit);
+        actions.appendChild(form);
+      }
+
+      tr.appendChild(actions);
+      tbody.appendChild(tr);
+    }
+  }
+
+  async function checkRequests() {
+    try {
+      const response = await fetch('hotro_nv.php?action=kiemtra', {
+        cache: 'no-store',
+        credentials: 'same-origin'
+      });
+      const result = await response.json();
+      if (!response.ok || !result.ok) return;
+
+      csrf = result.csrf;
+      const rows = result.yeu_cau || [];
+      const newRequests = rows.filter(row => !knownIds.has(String(row.MaYeuCau)));
+
+      if (newRequests.length) {
+        document.title = '(' + newRequests.length + ') Yêu cầu hỗ trợ mới';
+
+        if ('Notification' in window && Notification.permission === 'granted') {
+          new Notification('Có yêu cầu tư vấn mới', {
+            body: newRequests.map(row => row.LyDo || 'Khách cần hỗ trợ').join('\n')
+          });
+        }
+      }
+
+      knownIds = new Set(rows.map(row => String(row.MaYeuCau)));
+      render(rows);
+    } catch {
+      // Tạm thời giữ danh sách hiện tại nếu mạng hoặc máy chủ lỗi.
+    }
+  }
+
+  setInterval(checkRequests, 5000);
+})();
+</script>
+</body></html>
