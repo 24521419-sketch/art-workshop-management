@@ -39,8 +39,8 @@ INSERT INTO `nhanvien` (`MaNV`, `MaTK`, `NgayVaoLam`, `TrangThaiLamViec`) VALUES
 (1, 3, '2026-11-30', 'DANG_LAM');
 
 INSERT INTO `workshop` (`MaWS`, `MaDM`, `TenWS`, `MoTa`, `HinhAnh`, `GiaThamKhao`, `ThoiLuong`, `CanHoanThien`, `ChoPhepKyGuiOnline`, `TrangThai`) VALUES
-(1, 1, 'Workshop Lam Gom', 'Trai nghiem lam gom', NULL, 250000, 120, 0, 1, 'DANG_MO'),
-(2, 2, 'Workshop Lam Nen', 'Trai nghiem lam nen', NULL, 200000, 90, 0, 1, 'DANG_MO'),
+(1, 1, 'Làm gốm', 'Trai nghiem lam gom', NULL, 250000, 120, 0, 1, 'DANG_MO'),
+(2, 2, 'Làm nến', 'Trai nghiem lam nen', NULL, 200000, 90, 0, 1, 'DANG_MO'),
 (3, 3, 'Cắm hoa', 'Tu tay cam hoa va phoi mau', NULL, 300000, 90, 0, 1, 'DANG_MO'),
 (4, 5, 'Làm bánh', 'Lam va trang tri banh ngot', NULL, 380000, 150, 0, 1, 'DANG_MO'),
 (5, 1, 'Làm gốm', 'Nan va trang tri gom thu cong', NULL, 350000, 120, 0, 1, 'DANG_MO'),
@@ -78,27 +78,51 @@ INSERT INTO `dat_lich` (`MaDatLich`, `MaXacNhan`, `MaKH`, `MaLich`, `MaNVTao`, `
 INSERT INTO `sanpham_khach` (`MaSPK`, `MaDatLich`, `TenSP`, `HinhAnh`, `NgayTiepNhan`, `TrangThaiXuLy`, `NgayHenNhan`, `NgayBanGiao`, `GhiChu`) VALUES
 (1, 3, 'Bình gốm thủ công #3', '../assets/img/binhgom3.jpg', '2026-12-10 11:55:04', 'HOAN_THANH', NULL, NULL, 'DEMO: thành phẩm mẫu đã hoàn thiện (chỉ dùng local)'),
 (2, 5, 'Bình gốm thủ công #5', '../assets/img/binhgom5.jpg', '2026-12-10 11:55:04', 'HOAN_THANH', NULL, NULL, 'DEMO: thành phẩm mẫu đã hoàn thiện (chỉ dùng local)'),
--- thêm sp mới
+-- thêm sp mới (đợt 1)
 (3, 3, 'Nến thơm xương rồng & hoa hồng', '../assets/img/Nen1_spKyGui.jpg', NOW(), 'HOAN_THANH', NULL, NULL, 'Sản phẩm ký gửi hoàn thiện'),
 (4, 3, 'Nến thơm hoa oải hương hũ thủy tinh', '../assets/img/Nen2_spKyGui.jpg', NOW(), 'HOAN_THANH', NULL, NULL, 'Sản phẩm ký gửi hoàn thiện'),
 (5, 3, 'Tranh hoa anh đào trên nền xanh', '../assets/img/tranh1_spKyGui.jpg', NOW(), 'HOAN_THANH', NULL, NULL, 'Sản phẩm ký gửi hoàn thiện'),
 (6, 3, 'Tranh bướm sắc màu & hoa nổi', '../assets/img/tranh2_spKyGui.jpg', NOW(), 'HOAN_THANH', NULL, NULL, 'Sản phẩm ký gửi hoàn thiện'),
 (7, 3, 'Tranh thêu tay chú hươu trong rừng hoa', '../assets/img/theu1_spKyGui.jpg', NOW(), 'HOAN_THANH', NULL, NULL, 'Sản phẩm ký gửi hoàn thiện'),
 (8, 3, 'Tranh thêu tay phong cảnh núi & suối hoa', '../assets/img/theu2_spKyGui.jpg', NOW(), 'HOAN_THANH', NULL, NULL, 'Sản phẩm ký gửi hoàn thiện'),
-(9, 3, 'Bát gốm thủ công hình gấu dưa hấu', '../assets/img/gom3_spKyGui.jpg', NOW(), 'HOAN_THANH', NULL, NULL, 'Sản phẩm ký gửi hoàn thiện');
+(9, 3, 'Bát gốm thủ công hình gấu dưa hấu', '../assets/img/gom3_spKyGui.jpg', NOW(), 'HOAN_THANH', NULL, NULL, 'Sản phẩm ký gửi hoàn thiện'),
+-- thêm sp mới (đợt 2)
+(10, 3, 'Bát gốm thủ công men xanh loang có vòi rót', '../assets/img/gom4_spKyGui.jpg', NOW(), 'HOAN_THANH', NULL, NULL, 'Sản phẩm ký gửi hoàn thiện'),
+(11, 3, 'Bình gốm mini hình chân mèo', '../assets/img/gom5_spKyGui.jpg', NOW(), 'HOAN_THANH', NULL, NULL, 'Sản phẩm ký gửi hoàn thiện'),
+(12, 3, 'Bình gốm mộc dáng tròn cổ loe', '../assets/img/gom6_spKyGui.jpg', NOW(), 'HOAN_THANH', NULL, NULL, 'Sản phẩm ký gửi hoàn thiện'),
+(13, 3, 'Túi rút vải thêu hoa thủ công', '../assets/img/theu3_spKyGui.jpg', NOW(), 'HOAN_THANH', NULL, NULL, 'Sản phẩm ký gửi hoàn thiện'),
+(14, 3, 'Tranh thêu tay thỏ & chim trên khung gỗ', '../assets/img/theu4_spKyGui.jpg', NOW(), 'HOAN_THANH', NULL, NULL, 'Sản phẩm ký gửi hoàn thiện'),
+(15, 3, 'Kẹp sách kim loại đính hoa thêu mini', '../assets/img/theu5_spKyGui.jpg', NOW(), 'HOAN_THANH', NULL, NULL, 'Sản phẩm ký gửi hoàn thiện'),
+(16, 3, 'Nến thơm hương đại dương tạo hình vỏ sò', '../assets/img/nen3_spKyGui.jpg', NOW(), 'HOAN_THANH', NULL, NULL, 'Sản phẩm ký gửi hoàn thiện'),
+(17, 3, 'Nến thơm cốc sứ trắng tối giản', '../assets/img/nen4_spKyGui.jpg', NOW(), 'HOAN_THANH', NULL, NULL, 'Sản phẩm ký gửi hoàn thiện'),
+(18, 3, 'Nến thơm gel đỏ hũ thủy tinh', '../assets/img/nen5_spKyGui.jpg', NOW(), 'HOAN_THANH', NULL, NULL, 'Sản phẩm ký gửi hoàn thiện'),
+(19, 3, 'Tranh khung gỗ đèn LED hoa & bướm', '../assets/img/tranh3_spKyGui.jpg', NOW(), 'HOAN_THANH', NULL, NULL, 'Sản phẩm ký gửi hoàn thiện'),
+(20, 3, 'Tranh đính đá chú rùa biển khung trắng', '../assets/img/tranh4_spKyGui.jpg', NOW(), 'HOAN_THANH', NULL, NULL, 'Sản phẩm ký gửi hoàn thiện');
 
 
 INSERT INTO `kygui` (`MaKyGui`, `MaSPK`, `MaNV`, `NgayYeuCau`, `KenhTiepNhan`, `ThongTin`, `GiaDeXuat`, `GiaBanCongKhai`, `TyLeHoaHong`, `TrangThai`, `NgayKhachXacNhan`, `NgayDangBan`, `NgayBan`, `GhiChu`) VALUES
 (1, 1, NULL, '2026-12-10 11:55:04', 'TAI_QUAY', 'Kích thước & cân nặng: Chiều cao 17.5 cm | Đường kính miệng 4.5 cm | Đường kính bụng 15.5 cm | Đường kính đáy 8 cm | Khối lượng 640g (Dung tích ước lượng: ~850ml).\n\nCông năng & lưu ý sử dụng: Phù hợp cắm hoa cành ngắn hoặc trưng bày bàn trà. Cốt sứ men trắng giữ nước tốt; sản phẩm mang tính mỹ thuật trang trí, không phù hợp đựng thực phẩm hoặc đồ uống nóng.\n\nBảo quản & đặc trưng thủ công: Vệ sinh bằng nước ấm và khăn mềm để giữ họa tiết vẽ tay bền màu. Tránh va đập hoặc thay đổi nhiệt độ đột ngột. Họa tiết hoa vẽ thủ công hoàn toàn nên nét cọ và sắc độ trên từng sản phẩm sẽ có nét riêng biệt, không trùng lặp.', 180000, 2000, 10.00, 'DANG_BAN', '2026-12-10 11:55:04', '2026-12-10 11:55:04', NULL, 'DEMO: sản phẩm được đăng bán mẫu tại quầy'),
 (2, 2, NULL, '2026-12-10 11:55:04', 'TAI_QUAY', 'Kích thước & cân nặng: Chiều cao 21 cm | Đường kính miệng 7.5 cm | Đường kính bụng 13.5 cm | Đường kính đáy 8.5 cm | Khối lượng 780g (Dung tích ước lượng: ~950ml).\n\nCông năng & lưu ý sử dụng: Phù hợp cắm hoa tươi cành cao hoặc trang trí kệ gỗ. Cốt gốm nung men rạn giữ nước tốt, không thấm rỉ; sản phẩm chỉ dùng để cắm hoa/trưng bày, không dùng đựng thực phẩm hay đồ uống.\n\nBảo quản & đặc trưng thủ công: Lau rửa nhẹ bằng khăn mềm với nước sạch, tránh dùng búi sắt. Tránh va đập mạnh và sốc nhiệt đột ngột. Lớp men xanh ngọc rạn tự nhiên được tráng tay nên độ loang màu và vân rạn có sắc thái độc bản, không đồng đều tuyệt đối.', 180000, 3000, 10.00, 'DANG_BAN', '2026-12-10 11:55:04', '2026-12-10 11:55:04', NULL, 'DEMO: sản phẩm được đăng bán mẫu tại quầy'),
--- thêm sp mới cần bán
+-- thêm sp mới cần bán (đợt 1)
 (3, 3, NULL, NOW(), 'TAI_QUAY', 'Kích thước: Cao 8 cm, đường kính 7 cm, nặng 220g.\nCông năng: Đốt tạo hương thơm thư giãn, trang trí bàn học/phòng ngủ.\nBảo quản: Để nơi khô ráo, cắt bấc còn 0.5 cm trước khi đốt; sáp rót tay nên bề mặt có vân tự nhiên.', 5000, 5000, 10.00, 'DANG_BAN', NOW(), NOW(), NULL, 'Sản phẩm nến ký gửi'),
 (4, 4, NULL, NOW(), 'TAI_QUAY', 'Kích thước: Cao 11 cm, đường kính 6.5 cm, nặng 300g.\nCông năng: Nến thơm hương lavender giúp thư giãn, có nắp đậy chống bụi.\nBảo quản: Tránh ánh nắng trực tiếp và nhiệt độ cao; hoa khô trang trí thủ công từng hũ.', 6000, 6000, 10.00, 'DANG_BAN', NOW(), NOW(), NULL, 'Sản phẩm nến ký gửi'),
 (5, 5, NULL, NOW(), 'TAI_QUAY', 'Kích thước: Khổ A5 (14.8 x 21 cm), giấy mỹ thuật dày 300gsm.\nCông năng: Trưng bày bàn làm việc, kẹp gỗ hoặc đóng khung treo tường.\nBảo quản: Tránh ẩm ướt và ánh nắng gắt; tranh vẽ tay màu acrylic/gouache có nét cọ độc bản.', 7000, 7000, 10.00, 'DANG_BAN', NOW(), NOW(), NULL, 'Sản phẩm tranh ký gửi'),
 (6, 6, NULL, NOW(), 'TAI_QUAY', 'Kích thước: Khung canvas 20 x 25 cm (tặng kèm giá gỗ mini).\nCông năng: Trang trí kệ sách, bàn trang điểm hoặc làm quà tặng.\nBảo quản: Lau bụi nhẹ bằng chổi lông mềm, tránh nước; hoa đắp nổi làm thủ công tỉ mỉ.', 8000, 8000, 10.00, 'DANG_BAN', NOW(), NOW(), NULL, 'Sản phẩm tranh ký gửi'),
 (7, 7, NULL, NOW(), 'TAI_QUAY', 'Kích thước: Khung tre tròn đường kính 18 cm, vải cotton mộc.\nCông năng: Tranh thêu trang trí tường phòng khách, góc làm việc.\nBảo quản: Hạn chế giặt nước, có thể phủi bụi nhẹ; từng mũi thêu tay mang nét mềm mại riêng.', 8500, 8500, 10.00, 'DANG_BAN', NOW(), NOW(), NULL, 'Sản phẩm thêu ký gửi'),
 (8, 8, NULL, NOW(), 'TAI_QUAY', 'Kích thước: Khung tre tròn đường kính 20 cm (kèm đế gỗ đứng).\nCông năng: Trưng bày bàn làm việc, kệ trang trí hoặc quà tặng thủ công.\nBảo quản: Tránh nơi ẩm mốc và va đập mạnh; phối chỉ thêu thủ công nên sắc độ hài hòa tự nhiên.', 9000, 9000, 10.00, 'DANG_BAN', NOW(), NOW(), NULL, 'Sản phẩm thêu ký gửi'),
-(9, 9, NULL, NOW(), 'TAI_QUAY', 'Kích thước: Cao 7.5 cm, đường kính miệng 11 cm, nặng 320g, dung tích ~300ml.\nCông năng: Đựng đồ ăn vặt, trái cây nhỏ, tráng miệng hoặc trang trí bàn ăn.\nBảo quản: Rửa nhẹ bằng miếng bọt biển mềm, tránh sốc nhiệt; họa tiết vẽ tay và men nung thủ công độc bản.', 9500, 9500, 10.00, 'DANG_BAN', NOW(), NOW(), NULL, 'Sản phẩm gốm ký gửi');
+(9, 9, NULL, NOW(), 'TAI_QUAY', 'Kích thước: Cao 7.5 cm, đường kính miệng 11 cm, nặng 320g, dung tích ~300ml.\nCông năng: Đựng đồ ăn vặt, trái cây nhỏ, tráng miệng hoặc trang trí bàn ăn.\nBảo quản: Rửa nhẹ bằng miếng bọt biển mềm, tránh sốc nhiệt; họa tiết vẽ tay và men nung thủ công độc bản.', 9500, 9500, 10.00, 'DANG_BAN', NOW(), NOW(), NULL, 'Sản phẩm gốm ký gửi'),
+-- thêm sp mới cần bán (đợt 2)
+(10, 10, NULL, NOW(), 'TAI_QUAY', 'Kích thước: Cao 7 cm, đường kính miệng 12 cm, nặng 340g.\nCông năng: Bát gốm pha matcha hoặc rót sốt, trưng bày bàn trà.\nBảo quản: Rửa nhẹ bằng nước sạch, tránh sốc nhiệt; men xanh loang thủ công độc bản.', 4000, 4000, 10.00, 'DANG_BAN', NOW(), NOW(), NULL, 'Sản phẩm gốm ký gửi'),
+(11, 11, NULL, NOW(), 'TAI_QUAY', 'Kích thước: Cao 10 cm, đường kính miệng 5 cm, nặng 210g.\nCông năng: Cắm hoa khô nhỏ hoặc trang trí bàn học.\nBảo quản: Tránh va đập mạnh và ngâm nước lâu; đất nung tạo hình tay tự nhiên.', 3500, 3500, 10.00, 'DANG_BAN', NOW(), NOW(), NULL, 'Sản phẩm gốm ký gửi'),
+(12, 12, NULL, NOW(), 'TAI_QUAY', 'Kích thước: Cao 13 cm, đường kính bụng 11 cm, nặng 280g.\nCông năng: Trang trí kệ gỗ tối giản hoặc cắm hoa khô.\nBảo quản: Lau bụi bằng khăn khô, tránh ẩm; bề mặt gốm mộc có vân xoay tay.', 4500, 4500, 10.00, 'DANG_BAN', NOW(), NOW(), NULL, 'Sản phẩm gốm ký gửi'),
+(13, 13, NULL, NOW(), 'TAI_QUAY', 'Kích thước: 12 x 16 cm, chất liệu vải linen kèm dây rút.\nCông năng: Đựng trang sức, phụ kiện nhỏ hoặc túi thơm.\nBảo quản: Giặt tay nhẹ nhàng, tránh tẩy mạnh; họa tiết hoa thêu tay tỉ mỉ.', 5500, 5500, 10.00, 'DANG_BAN', NOW(), NOW(), NULL, 'Sản phẩm thêu ký gửi'),
+(14, 14, NULL, NOW(), 'TAI_QUAY', 'Kích thước: Khung tre tròn đường kính 16 cm, vải cotton mộc.\nCông năng: Treo tường trang trí phòng ngủ, góc làm việc.\nBảo quản: Phủi bụi nhẹ bằng cọ mềm, tránh ẩm mốc; thêu tay hoàn toàn.', 7500, 7500, 10.00, 'DANG_BAN', NOW(), NOW(), NULL, 'Sản phẩm thêu ký gửi'),
+(15, 15, NULL, NOW(), 'TAI_QUAY', 'Kích thước: Dài 10 cm, mặt thêu tròn đường kính 3 cm.\nCông năng: Kẹp sách, sổ tay hoặc làm quà tặng nhỏ xinh.\nBảo quản: Giữ khô ráo, tránh bẻ cong mạnh; mặt vải thêu hoa thủ công.', 3000, 3000, 10.00, 'DANG_BAN', NOW(), NOW(), NULL, 'Sản phẩm thêu ký gửi'),
+(16, 16, NULL, NOW(), 'TAI_QUAY', 'Kích thước: Đường kính 7–9 cm, nặng 180g.\nCông năng: Nến thơm hương biển thư giãn, decor bàn làm việc.\nBảo quản: Để nơi thoáng mát, tránh nắng gắt; tạo hình vỏ sò/sao biển thủ công.', 6500, 6500, 10.00, 'DANG_BAN', NOW(), NOW(), NULL, 'Sản phẩm nến ký gửi'),
+(17, 17, NULL, NOW(), 'TAI_QUAY', 'Kích thước: Cao 8.5 cm, đường kính 7 cm, nặng 260g.\nCông năng: Tạo hương thơm dịu nhẹ cho phòng ngủ, phòng khách.\nBảo quản: Cắt bấc trước khi đốt, tránh gió lùa; sáp đậu nành rót tay.', 5000, 5000, 10.00, 'DANG_BAN', NOW(), NOW(), NULL, 'Sản phẩm nến ký gửi'),
+(18, 18, NULL, NOW(), 'TAI_QUAY', 'Kích thước: Cao 7 cm, đường kính 6.5 cm, nặng 200g.\nCông năng: Trang trí bàn trà, thắp sáng tạo không gian ấm cúng.\nBảo quản: Tránh nhiệt độ cao trực tiếp; màu sáp gel pha thủ công trong suốt.', 4500, 4500, 10.00, 'DANG_BAN', NOW(), NOW(), NULL, 'Sản phẩm nến ký gửi'),
+(19, 19, NULL, NOW(), 'TAI_QUAY', 'Kích thước: Khung gỗ 18 x 18 cm (tích hợp đèn LED dây).\nCông năng: Tranh đèn ngủ trang trí bàn học, kệ sách.\nBảo quản: Lau nhẹ mặt kính, thay pin định kỳ; hoa lá sắp đặt thủ công.', 9000, 9000, 10.00, 'DANG_BAN', NOW(), NOW(), NULL, 'Sản phẩm tranh ký gửi'),
+(20, 20, NULL, NOW(), 'TAI_QUAY', 'Kích thước: Khung trắng 20 x 20 cm.\nCông năng: Trưng bày phòng bé, góc học tập hoặc làm quà tặng.\nBảo quản: Tránh rơi vỡ và nơi ẩm ướt; đính hạt thủ công tỉ mỉ từng chi tiết.', 8000, 8000, 10.00, 'DANG_BAN', NOW(), NOW(), NULL, 'Sản phẩm tranh ký gửi');
 
 
 

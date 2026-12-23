@@ -137,6 +137,8 @@ $v = @filemtime(__DIR__.'/assets/css/style.css');
       <?php else: ?>
       <li><a href="backend/lichcuatoi.php">Lịch đã đặt</a></li>
       <li><a href="backend/hoadoncuatoi.php">Hóa đơn của tôi</a></li>
+      <li><a href="backend/thanhpham_cuatoi.php">Sản phẩm của tôi</a></li>
+
       <?php endif; ?>
       <li><form method="post" action="backend/logout.php">
         <input type="hidden" name="csrf" value="<?= e($_SESSION['csrf']) ?>">

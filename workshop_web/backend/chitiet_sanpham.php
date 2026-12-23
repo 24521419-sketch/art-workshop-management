@@ -12,7 +12,7 @@ if ($maKyGui <= 0) {
 
 $sql = "SELECT k.MaKyGui, k.GiaBanCongKhai, k.ThongTin, k.TrangThai,
         s.MaSPK, s.TenSP, s.HinhAnh,
-        gc.MaHD AS MaHDGiu, gc.HetHan, h.TrangThaiThanhToan,
+        gc.MaHD AS MaHDGiu, gc.HetHan, h.TrangThaiThanhToan, h.MaKH AS MaKHGiu,
         CASE WHEN gc.MaHD IS NOT NULL AND (gc.HetHan > NOW() OR h.TrangThaiThanhToan = 'DA_THANH_TOAN') THEN 1 ELSE 0 END AS DangGiu
         FROM kygui k
         JOIN sanpham_khach s ON s.MaSPK = k.MaSPK
@@ -33,6 +33,15 @@ if (!$p) {
 }
 
 $thongTin = trim((string)($p['ThongTin'] ?? ''));
+
+$isMyHold = (
+    (int)$p['DangGiu'] === 1
+    && $viewer
+    && ($viewer['VaiTro'] ?? '') === 'KHACH_HANG'
+    && (int)($p['MaKHGiu'] ?? 0) === (int)($viewer['MaKH'] ?? 0)
+    && ($p['TrangThaiThanhToan'] ?? '') !== 'DA_THANH_TOAN'
+    && !empty($p['MaHDGiu'])
+);
 
 kg_header($p['TenSP'], $viewer);
 ?>
@@ -130,6 +139,124 @@ kg_header($p['TenSP'], $viewer);
     font-size: 15px;
     font-weight: 600;
 }
+
+/* Modal xác nhận đặt mua có ảnh sản phẩm */
+.kg-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(28, 16, 22, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 9999;
+}
+.kg-modal-backdrop.open {
+    display: flex;
+}
+.kg-modal {
+    background: #fff;
+    width: 100%;
+    max-width: 440px;
+    border-radius: 20px;
+    border: 1px solid #eadfe5;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.18);
+    overflow: hidden;
+    animation: kgModalIn 0.18s ease-out;
+}
+@keyframes kgModalIn {
+    from { opacity: 0; transform: translateY(10px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.kg-modal-head {
+    padding: 18px 22px 12px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--wine, #8a1538);
+}
+.kg-modal-body {
+    padding: 0 22px 20px;
+}
+.kg-modal-product {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    background: #faf6f8;
+    border: 1px solid #efe4e9;
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 14px;
+}
+.kg-modal-thumb {
+    width: 80px;
+    height: 80px;
+    border-radius: 10px;
+    object-fit: cover;
+    flex-shrink: 0;
+    background: #f5e9ed;
+    display: block;
+}
+.kg-modal-thumb-placeholder {
+    width: 80px;
+    height: 80px;
+    border-radius: 10px;
+    background: #f5e9ed;
+    display: grid;
+    place-items: center;
+    font-size: 30px;
+    flex-shrink: 0;
+}
+.kg-modal-pname {
+    font-weight: 700;
+    color: #27212a;
+    margin-bottom: 4px;
+    font-size: 15px;
+    line-height: 1.4;
+}
+.kg-modal-pprice {
+    color: var(--wine, #8a1538);
+    font-weight: 700;
+    font-size: 16px;
+}
+.kg-modal-note {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.55;
+    color: #4b4350;
+}
+.kg-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 0 22px 20px;
+}
+.kg-modal-cancel {
+    background: #f3ecef;
+    color: #4b4350;
+    border: none;
+    border-radius: 999px;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.kg-modal-cancel:hover {
+    background: #e9dfe3;
+}
+.kg-modal-ok {
+    background: var(--wine, #8a1538);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 10px 22px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.kg-modal-ok:hover {
+    opacity: 0.92;
+}
+
 @media (max-width: 820px) {
     .sp-detail-wrap {
         grid-template-columns: 1fr;
@@ -171,9 +298,13 @@ kg_header($p['TenSP'], $viewer);
             <div class="sp-spec-row">
                 <div class="sp-spec-label">Tình trạng</div>
                 <div class="sp-spec-val">
-                    <span class="badge <?= $p['DangGiu'] ? 'warn' : 'good' ?>">
-                        <?= $p['DangGiu'] ? 'Đã được khách khác giữ / tạm hết hàng' : 'Còn 1 sản phẩm' ?>
-                    </span>
+                    <?php if ($isMyHold): ?>
+                        <span class="badge warn">Đang giữ cho bạn (chờ thanh toán)</span>
+                    <?php elseif ((int)$p['DangGiu'] === 1): ?>
+                        <span class="badge warn">Đã được khách khác giữ / tạm hết hàng</span>
+                    <?php else: ?>
+                        <span class="badge good">Còn 1 sản phẩm</span>
+                    <?php endif; ?>
                 </div>
             </div>
 
@@ -184,21 +315,87 @@ kg_header($p['TenSP'], $viewer);
         </div>
 
         <div class="sp-buy-area">
-            <?php if ((int)$p['DangGiu'] === 1): ?>
+            <?php if ($isMyHold): ?>
+                <a class="btn" href="thanhtoan_online.php?mahd=<?= (int)$p['MaHDGiu'] ?>">Tiếp tục thanh toán QR</a>
+            <?php elseif ((int)$p['DangGiu'] === 1): ?>
                 <button disabled>Hiện không thể mua</button>
             <?php elseif (!$viewer): ?>
                 <a class="btn" href="login.php">Đăng nhập để mua</a>
             <?php elseif ($viewer['VaiTro'] !== 'KHACH_HANG'): ?>
                 <small>Chỉ tài khoản khách hàng có thể mua.</small>
             <?php else: ?>
-                <form method="post" action="mua_sanpham.php">
+                <form method="post" action="mua_sanpham.php" id="buyForm">
                     <input type="hidden" name="csrf" value="<?= h(token()) ?>">
                     <input type="hidden" name="makygui" value="<?= (int)$p['MaKyGui'] ?>">
-                    <button type="submit" onclick="return confirm('Đặt mua sản phẩm này và đợi thanh toán tối đa 15 phút?')">Đặt mua · giữ 15 phút</button>
+                    <button type="button" id="openConfirmModal">Đặt mua · giữ 15 phút</button>
                 </form>
             <?php endif; ?>
         </div>
     </div>
 </div>
+
+<?php if ((int)$p['DangGiu'] !== 1 && $viewer && $viewer['VaiTro'] === 'KHACH_HANG'): ?>
+<div class="kg-modal-backdrop" id="confirmBuyModal" aria-hidden="true">
+    <div class="kg-modal" role="dialog" aria-modal="true" aria-labelledby="confirmBuyTitle">
+        <div class="kg-modal-head" id="confirmBuyTitle">Xác nhận đặt mua</div>
+        <div class="kg-modal-body">
+            <div class="kg-modal-product">
+                <?php if (!empty($p['HinhAnh'])): ?>
+                    <img class="kg-modal-thumb" src="<?= h($p['HinhAnh']) ?>" alt="<?= h($p['TenSP']) ?>" onerror="this.style.display='none'">
+                <?php else: ?>
+                    <div class="kg-modal-thumb-placeholder">🎨</div>
+                <?php endif; ?>
+                <div>
+                    <div class="kg-modal-pname"><?= h($p['TenSP']) ?></div>
+                    <div class="kg-modal-pprice"><?= kg_vnd($p['GiaBanCongKhai']) ?></div>
+                </div>
+            </div>
+            <p class="kg-modal-note">Đặt mua sản phẩm này và đợi thanh toán tối đa <strong>15 phút</strong>? Sau thời hạn này, nếu chưa thanh toán thì sản phẩm sẽ được mở bán lại.</p>
+        </div>
+        <div class="kg-modal-actions">
+            <button type="button" class="kg-modal-cancel" id="cancelConfirmModal">Huỷ</button>
+            <button type="button" class="kg-modal-ok" id="submitConfirmModal">OK, Đặt mua</button>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    const openBtn = document.getElementById('openConfirmModal');
+    const modal = document.getElementById('confirmBuyModal');
+    const cancelBtn = document.getElementById('cancelConfirmModal');
+    const submitBtn = document.getElementById('submitConfirmModal');
+    const buyForm = document.getElementById('buyForm');
+
+    if (!openBtn || !modal || !buyForm) return;
+
+    function closeModal() {
+        modal.classList.remove('open');
+        modal.setAttribute('aria-hidden', 'true');
+    }
+
+    openBtn.addEventListener('click', function () {
+        modal.classList.add('open');
+        modal.setAttribute('aria-hidden', 'false');
+    });
+
+    cancelBtn.addEventListener('click', closeModal);
+
+    modal.addEventListener('click', function (e) {
+        if (e.target === modal) closeModal();
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
+    });
+
+    submitBtn.addEventListener('click', function () {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Đang tạo đơn...';
+        buyForm.submit();
+    });
+})();
+</script>
+<?php endif; ?>
 
 <?php kg_footer(); ?>

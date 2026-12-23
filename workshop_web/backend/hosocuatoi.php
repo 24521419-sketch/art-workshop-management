@@ -64,7 +64,10 @@ function profileValue($v) { return ($v===null || $v==='') ? 'Chưa cập nhật'
   <li class="has-sub"><a href="hosocuatoi.php">Hồ sơ</a><ul class="sub">
     <li><a href="hosocuatoi.php">Thông tin cá nhân</a></li>
     <?php if ($navStaff): ?><li><a href="bangdieukhien.php">Bảng điều khiển nhân viên</a></li>
-    <?php else: ?><li><a href="lichcuatoi.php">Lịch đã đặt</a></li><li><a href="hoadoncuatoi.php">Hóa đơn của tôi</a></li><?php endif; ?>
+    <?php else: ?><li><a href="lichcuatoi.php">Lịch đã đặt</a></li><li><a href="hoadoncuatoi.php">Hóa đơn của tôi</a></li>
+      <li><a href="thanhpham_cuatoi.php">Sản phẩm của tôi</a></li>
+
+      <?php endif; ?>
     <li><form method="post" action="logout.php" class="nav-logout-form"><input type="hidden" name="csrf" value="<?= h(token()) ?>"><button type="submit" class="nav-unified-logout">Đăng xuất</button></form></li>
   </ul></li>
   <?php else: ?><li class="has-sub"><a href="login.php">Đăng nhập / Đăng ký</a><ul class="sub"><li><a href="login.php">Đăng nhập</a></li><li><a href="dangky.php">Đăng ký</a></li></ul></li><?php endif; ?>
